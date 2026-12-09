@@ -1,0 +1,33 @@
+# Secrets & Personal Credentials (NEVER COMMIT!)
+.env
+.env.*
+!.env.example
+credentials/*.json
+config.yaml
+
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Local Databases, Logs & Generated Media
+data/*.db
+data/*.json
+output/
+assets/episode_cache/
+assets/music/real/
+assets/test_*.jpg
+assets/test_*.png
+branding/
+editorial/audit_youtube/
+editorial/RELATORIO_ANALYTICS.md
+editorial/simulacao_*.md
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

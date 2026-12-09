@@ -1,0 +1,70 @@
+project:
+  name: "My Documentary Channel"
+  channel_names:
+    pt-BR: "Meu Canal Exemplo"
+    en-US: "My Channel Example"
+  niche: "Science, Space & Real Mysteries" # Change to ANY niche: History, Finance, Psychology, Health, True Crime...
+  default_languages:
+    - "pt-BR"
+    - "en-US"
+
+research:
+  max_topics_per_run: 15
+  rss_feeds:
+    - name: "NASA Breaking News"
+      url: "https://www.nasa.gov/rss/dyn/breaking_news.rss"
+    - name: "ScienceDaily Space & Time"
+      url: "https://www.sciencedaily.com/rss/space_time.xml"
+    - name: "Phys.org Space"
+      url: "https://phys.org/rss-feed/space-news/"
+
+scriptwriter:
+  # Multi-Model Writers' Room v2.0 automatically uses:
+  # Pass 1: arXiv + OpenRouter (:free strictly $0) -> Pass 2: Gemini 3.5 Flash -> Pass 3: Groq Free
+  gemini_model: "gemini-3.5-flash"
+  long_target_minutes: 10
+  shorts_count: 2
+  short_target_seconds: 45
+
+tts:
+  provider: "edge" # 100% free Microsoft Neural Voices + Spotify Pedalboard studio mastering
+  kokoro_url: "http://127.0.0.1:8880"
+
+voices:
+  pt-BR:
+    voice: "pt-BR-AntonioNeural"   # Female options: pt-BR-FranciscaNeural, pt-BR-ThalitaNeural
+    rate: "+0%"
+    pitch: "-1Hz"
+  en-US:
+    voice: "en-US-ChristopherNeural" # Female options: en-US-AvaNeural, en-US-JennyNeural
+    rate: "+0%"
+    pitch: "-1Hz"
+
+video:
+  fps: 30
+  long_resolution: [1920, 1080]
+  short_resolution: [1080, 1920]
+  bg_music_volume: 0.14
+  enable_sfx: true
+  enable_channel_intro: true
+  enable_ai_visual_gate: true
+  use_autoral_ai_visuals: true
+  # Customize the visual Style Bible for ANY niche (e.g. "Editorial 2D flat illustration", "Historical oil painting cinema", "Minimalist 3D pastel"):
+  style_bible: "Ultra-cinematic 70mm IMAX documentary still, dramatic volumetric lighting, rich dark shadows, photorealistic detail, zero text, zero watermarks, zero logos"
+  default_short_style: "video"
+  target_lufs: -14
+  enable_subtitles_long: false
+  enable_subtitles_short: true
+
+youtube:
+  default_privacy: "private" # Batch uploader automatically schedules via publishAt
+  category_id: "28"          # 28 = Science & Tech | 27 = Education | 22 = People & Blogs | 24 = Entertainment
+  made_for_kids: false
+  contains_synthetic_media: true
+  channels:
+    pt-BR:
+      client_secrets: "credentials/client_secret_pt.json"
+      token_file: "credentials/token_pt.json"
+    en-US:
+      client_secrets: "credentials/client_secret_en.json"
+      token_file: "credentials/token_en.json"
