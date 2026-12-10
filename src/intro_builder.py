@@ -22,7 +22,7 @@ import requests
 import websockets
 from PIL import Image
 
-from src.config import BASE_DIR
+from src.config import BASE_DIR, get_channel_name, load_config
 
 
 INTRO_HTML = r"""<!DOCTYPE html>
@@ -331,10 +331,13 @@ def ensure_channel_intro(
     av_path = BASE_DIR / "branding" / "avatar_800x800.png"
     duration = 3.4
 
+    app_cfg = load_config()
+    taglines = (app_cfg.get("project") or {}).get("tagline") or {}
+    default_sub = "HISTÓRIAS E DESCOBERTAS REAIS" if lang.startswith("pt") else "REAL STORIES & DISCOVERIES"
     cfg = {
         "duration": duration,
-        "title": "HORIZONTE CÓSMICO" if lang.startswith("pt") else "COSMIC HORIZON",
-        "subtitle": "CIÊNCIA  •  ESPAÇO  •  MISTÉRIOS REAIS" if lang.startswith("pt") else "SCIENCE  •  SPACE  •  REAL MYSTERIES",
+        "title": get_channel_name(lang).upper(),
+        "subtitle": str(taglines.get(lang) or default_sub).upper(),
         "bg_uri": _img_uri(bg_raw, max_w=1920),
         "avatar_uri": _img_uri(av_path, max_w=320),
     }

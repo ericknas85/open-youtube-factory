@@ -23,7 +23,7 @@ import requests
 import websockets
 from PIL import Image
 
-from src.config import BASE_DIR
+from src.config import BASE_DIR, get_channel_name
 from src.media_fetcher import fetch_visual_asset
 from src.sfx import ensure_sfx_pack
 from src.tts import synthesize_scene
@@ -34,7 +34,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
-<title>Short Cinema Premium — Horizonte Cósmico</title>
+<title>Short Cinema Premium</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -555,7 +555,7 @@ def build_svg_animated_short(
 
     payload = {
         "duration": round(elapsed + 0.4, 3),
-        "brand_name": "HORIZONTE CÓSMICO" if lang.startswith("pt") else "COSMIC HORIZON",
+        "brand_name": get_channel_name(lang).upper(),
         "avatar_b64": avatar_b64,
         "hook_text": short_data.get("hook_text", "IMPOSSIBLE"),
         "scenes": scenes_payload,

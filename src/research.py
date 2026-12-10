@@ -113,8 +113,9 @@ def fetch_new_topics(limit_per_feed: int = 8) -> List[dict]:
                     }
                 )
 
-    # Também consulta arXiv API (estudos frescos de astrofísica/física antes de virarem notícia!)
-    saved.extend(fetch_arxiv_topics(limit=5))
+    # Opcional: consulta arXiv apenas se research.enable_arxiv: true no config.yaml
+    if bool((cfg.get("research") or {}).get("enable_arxiv", False)):
+        saved.extend(fetch_arxiv_topics(limit=5))
     saved.sort(key=lambda x: x["score"], reverse=True)
     return saved
 

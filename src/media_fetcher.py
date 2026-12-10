@@ -17,37 +17,28 @@ import requests
 from google import genai
 from PIL import Image, ImageDraw, ImageFilter
 
-from src.config import get_env, load_config
+from src.config import get_env, get_niche, load_config
 
 STYLE_BIBLE_IMAX = (
-    "cinematic IMAX 70mm space documentary photography style, Interstellar movie aesthetic, "
-    "dramatic volumetric cosmic lighting, deep obsidian space blue and warm champagne gold highlights, "
+    "Ultra-cinematic documentary still, rich volumetric lighting, crisp editorial composition, "
     "photorealistic, ultra detailed, dramatic depth of field, 8k, no text, no letters, no labels, no watermark"
 )
 
 _PIXABAY_RATE_LIMITED = False
 
 BANNED_METADATA_TERMS = {
-    "football", "soccer", "sports", "athlete", "high school", "stadium", "field goal",
-    "interview", "press conference", "briefing", "media reel", "documentary", "credits",
-    "logo", "watermark", "infographic", "chart", "diagram", "graph", "poster", "flyer",
-    "text", "title", "intro", "outro", "subscribe", "people talking", "classroom",
-    "portrait", "selfie", "wedding", "fashion", "business meeting", "office",
+    "watermark", "logo", "infographic", "chart", "diagram", "graph", "poster", "flyer",
+    "credits", "intro", "outro", "subscribe", "screenshot",
 }
-
-SPACE_ANCHOR_TERMS = (
-    "space", "galaxy", "nebula", "star", "cosmos", "planet", "black hole",
-    "universe", "astronomy", "telescope", "moon", "mars", "jupiter", "saturn",
-    "earth", "orbit", "comet", "asteroid", "solar", "supernova", "milky way",
-)
 
 
 def _anchor_space_query(query: str) -> str:
+    """Adiciona âncora visual opcional do nicho (config.yaml -> research.niche_visual_anchor)."""
     q = (query or "").strip()
-    ql = q.lower()
-    if any(t in ql for t in SPACE_ANCHOR_TERMS):
-        return q
-    return f"{q} deep space cosmos".strip()
+    anchor = ((load_config().get("research") or {}).get("niche_visual_anchor") or "").strip()
+    if anchor and anchor.lower() not in q.lower():
+        return f"{q} {anchor}".strip()
+    return q
 
 
 def _has_banned_terms(text: str) -> bool:
@@ -116,11 +107,10 @@ def validate_visual_with_ai(asset_path: Path, asset_type: str) -> bool:
                         {
                             "type": "text",
                             "text": (
-                                "You are a strict cinema art director for a Netflix/IMAX space & astronomy documentary. "
-                                "Reply ONLY 'APPROVE' if this frame is a breathtaking, high-impact, photorealistic space/astronomy/cosmos/galaxy/nebula/black-hole/planet/telescope visual "
-                                "with ZERO visible text, ZERO titles, ZERO labels, ZERO logos/watermarks, ZERO sports, ZERO people talking/interviews, "
-                                "ZERO generic corporate blue wireframe globes/HUD networks, ZERO cheap/dated 2000s 3D clip-art, and ZERO plain empty dark backgrounds. "
-                                "If it looks generic, low-impact, corporate tech stock, has ANY text/chart, or is off-topic, reply ONLY 'REJECT'."
+                                f"You are a strict cinema art director for a high-end documentary channel about: {get_niche()}. "
+                                "Reply ONLY 'APPROVE' if this frame is a clean, high-impact, cinematic visual matching the documentary quality "
+                                "with ZERO visible text, ZERO titles, ZERO labels, ZERO logos/watermarks, and ZERO cheap clip-art. "
+                                "If it has ANY text/chart/watermark or looks low-quality, reply ONLY 'REJECT'."
                             ),
                         },
                     ],
@@ -216,17 +206,16 @@ def _search_pixabay_video(
     if not api_key:
         return None
     try:
-        resp = requests.get(
-            "https://pixabay.com/api/videos/",
-            params={
-                "key": api_key,
-                "q": _anchor_space_query(query),
-                "category": "science",
-                "per_page": 8,
-                "safesearch": "true",
-            },
-            timeout=15,
-        )
+        pix_cat = ((load_config().get("research") or {}).get("pixabay_category") or "").strip()
+        params = {
+            "key": api_key,
+            "q": _anchor_space_query(query),
+            "per_page": 8,
+            "safesearch": "true",
+        }
+        if pix_cat:
+            params["category"] = pix_cat
+        resp = requests.get("https://pixabay.com/api/videos/", params=params, timeout=15)
         resp.raise_for_status()
         for hit in resp.json().get("hits", []):
             tags = hit.get("tags", "")
@@ -446,6 +435,8 @@ def fetch_visual_asset(
     if used_urls is None:
         used_urls = set()
 
+    use_nasa = bool((load_config().get("research") or {}).get("enable_nasa_media", False))
+
     if not prefer_image:
         hit = _search_pexels_video(query, dest_dir, base_name, orientation, used_urls)
         if hit:
@@ -453,25 +444,22 @@ def fetch_visual_asset(
         hit = _search_pixabay_video(query, dest_dir, base_name, used_urls)
         if hit:
             return hit
-        hit = _search_nasa_video(query, dest_dir, base_name, used_urls)
+        if use_nasa:
+            hit = _search_nasa_video(query, dest_dir, base_name, used_urls)
+            if hit:
+                return hit
+
+    if use_nasa:
+        hit = _search_nasa_image(query, dest_dir, base_name, used_urls)
         if hit:
             return hit
-
-    hit = _search_nasa_image(query, dest_dir, base_name, used_urls)
-    if hit:
-        return hit
 
     hit = _search_wikimedia_image(query, dest_dir, base_name, used_urls)
     if hit:
         return hit
 
-    for fallback_q in ["james webb deep space nebula", "hubble spiral galaxy stars", "milky way night sky cosmos"]:
-        hit = _search_nasa_image(fallback_q, dest_dir, base_name, used_urls)
-        if hit:
-            return hit
-
     w, h = (1920, 1080) if orientation == "landscape" else (1080, 1920)
-    fallback_path = dest_dir / f"{base_name}_cosmic.jpg"
+    fallback_path = dest_dir / f"{base_name}_bg.jpg"
     _generate_cosmic_fallback(fallback_path, width=w, height=h, seed=abs(hash(base_name)) % 10000)
     return fallback_path, "image"
 

@@ -1,8 +1,11 @@
 """
-Radar Viral de Concorrentes (yt-dlp + Cálculo de Outliers reais):
-Coleta os últimos 25 vídeos dos maiores canais de Espaço & Ciência (EN-US e PT-BR),
+Radar Viral de Concorrentes (yt-dlp + Cálculo de Outliers Reais):
+Coleta os últimos 35 vídeos dos principais canais concorrentes do SEU nicho,
 calcula o multiplicador de views sobre a mediana de cada canal (Outlier Score)
 e salva o relatório em editorial/yt_dlp_viral_research.json.
+
+Preencha a lista CHANNELS abaixo com 5 a 10 canais de referência do seu nicho
+(ou peça ao assistente na Etapa 1 do INSTALL.md para preencher automaticamente!).
 """
 
 import json
@@ -13,21 +16,20 @@ import yt_dlp
 from src.config import BASE_DIR
 
 
+# Exemplo de formato: ("PT", "Nome do Canal", "https://www.youtube.com/@handle/videos")
 CHANNELS = [
-    ("EN", "Astrum",           "https://www.youtube.com/@astrumspace/videos"),
-    ("EN", "SEA",              "https://www.youtube.com/@SEA_space/videos"),
-    ("EN", "Cool Worlds",      "https://www.youtube.com/@CoolWorldsLab/videos"),
-    ("EN", "Kurzgesagt",       "https://www.youtube.com/@kurzgesagt/videos"),
-    ("EN", "Veritasium",       "https://www.youtube.com/@veritasium/videos"),
-    ("EN", "Epic Spaceman",    "https://www.youtube.com/@EpicSpaceman/videos"),
-    ("EN", "Anton Petrov",     "https://www.youtube.com/@whatdamath/videos"),
-    ("PT", "Ciencia Todo Dia", "https://www.youtube.com/@CienciaTodoDia/videos"),
-    ("PT", "Space Today",      "https://www.youtube.com/@SpaceToday/videos"),
-    ("PT", "Ponto em Comum",   "https://www.youtube.com/@PontoEmComum/videos"),
+    # Adicione aqui os canais concorrentes do seu nicho!
 ]
 
 
 def run_viral_scan(playlist_end: int = 35) -> dict:
+    if not CHANNELS:
+        print(
+            "[viral_research] A lista CHANNELS está vazia em src/viral_research.py.\n"
+            "Adicione 5 a 10 canais do seu nicho (ou siga a Etapa 1 do INSTALL.md) e rode novamente."
+        )
+        return {"channels": [], "top_outliers": []}
+
     ydl_opts = {
         "quiet": True,
         "no_warnings": True,

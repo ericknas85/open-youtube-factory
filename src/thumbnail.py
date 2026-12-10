@@ -66,10 +66,12 @@ def generate_thumbnail(
     visual_query: str,
     output_jpg: Path,
     work_dir: Path,
-    kicker: str = "HORIZONTE CÓSMICO",
+    kicker: str = "",
     episode_cache_dir: Path = None,
 ) -> Path:
     cfg = load_config()
+    if not kicker:
+        kicker = (cfg.get("project") or {}).get("name", "MEU CANAL").upper()
     bg_path = None
 
     if cfg.get("video", {}).get("use_gemini_thumbnail_bg", False):
@@ -100,15 +102,12 @@ def generate_thumbnail(
     if not bg_path:
         thumb_dir = work_dir / "thumb_bg"
         used = set()
-        hit = (
-            _search_nasa_image(visual_query, thumb_dir, "bg", used)
-            or _search_nasa_image("james webb deep space nebula galaxy", thumb_dir, "bg_fb", used)
-            or _search_wikimedia_image(visual_query, thumb_dir, "bg", used)
-        )
+        use_nasa = bool((cfg.get("research") or {}).get("enable_nasa_media", False))
+        hit = (_search_nasa_image(visual_query, thumb_dir, "bg", used) if use_nasa else None) or _search_wikimedia_image(visual_query, thumb_dir, "bg", used)
         if hit:
             bg_path, _ = hit
         else:
-            bg_path = _generate_cosmic_fallback(thumb_dir / "cosmic_bg.jpg", 1920, 1080)
+            bg_path = _generate_cosmic_fallback(thumb_dir / "fallback_bg.jpg", 1920, 1080)
 
     W, H = 1920, 1080
     bg = Image.open(bg_path).convert("RGB")

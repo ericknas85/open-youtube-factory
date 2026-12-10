@@ -1,23 +1,13 @@
-# DNA Editorial & Copywriting de Retenção — Horizonte Cósmico / Cosmic Horizon
+# Guia Editorial de Voz — Personalize para o seu canal
 
-Este guia define a voz autoral, o ritmo de copywriting e a estrutura de retenção de todos os roteiros (blindagem contra "Conteúdo Não Original" e máximo tempo assistido).
+## Identidade do Narrador
+- **Tom:** envolvente, claro, humano, curioso e confiável — como um documentário de alto nível.
+- **Ritmo:** frases diretas (10 a 22 palavras), com pausas naturais para leitura em voz alta.
+- **Público:** pessoas comuns interessadas no tema, sem jargões desnecessários.
 
-## Identidade da Marca
-- **Marca Oficial:** **Horizonte Cósmico** (PT-BR) / **Cosmic Horizon** (EN-US)
-- **Paleta Visual:** Deep Space Cinema (`#050814`, `#38BDF8`, `#F5D58E` ouro champanhe, `#FFFFFF`)
-- **Tom:** Investigação científica cinematográfica (referências: *LEMMiNO*, *ColdFusion*, *Veritasium*, *Ciência Todo Dia*).
-
-## Arquitetura de Copywriting & Retenção (Obrigatória)
-1. **Cena 1 = Cold Open / Gancho de 6 a 9 segundos (15 a 26 palavras):**
-   - Abre IMEDIATAMENTE no paradoxo, número chocante ou anomalia real (ZERO "Olá pessoal", ZERO "No vídeo de hoje").
-   - Termina em um gancho de tensão que puxa a **Vinheta de 2,8s do canal** logo em seguida!
-2. **Open Loops (Laços de Curiosidade a cada 60–90 segundos):**
-   - Antes de concluir um bloco, plante uma pergunta ou virada que só será respondida no bloco seguinte (ex.: *"Mas o detalhe que realmente tirou o sono dos astrofísicos não era o brilho — era o que estava escondido no centro."*).
-3. **3 Momentos de Análise Autoral:**
-   - Todo episódio longo traz pelo menos 3 comparações de escala humana, conexões com outras missões espaciais ou implicações práticas na física atual.
-4. **Escrita Sensorial para Voz (TTS-Ready):**
-   - Frases curtas e rítmicas, como uma conversa inteligente à noite.
-   - **Acentuação ortográfica 100% perfeita em português do Brasil** (nunca omitir acentos em "não", "mistério", "telescópio", "galáxia", "ciência", "física" — acento errado quebra a entonação da voz!).
-   - Sem colchetes, sem rótulos de narrador e sem palavras inteiras em MAIÚSCULAS no texto falado.
-5. **Par Título + Thumbnail Complementar:**
-   - Título ≤ 55 caracteres + Capa de 2 a 4 palavras que **nunca** repete palavras do título.
+## Regras de Ouro de Retenção
+1. **Cold Open imediato (0–8s):** comece direto em um fato concreto, contraste ou pergunta intrigante. Nunca abra com "Olá pessoal", "Bem-vindos ao canal" ou "Neste vídeo vamos falar sobre".
+2. **Estrutura MAS / PORTANTO:** conecte cada cena à anterior com viradas lógicas e *Open Loops* (abra uma curiosidade antes de fechar a anterior).
+3. **Proibido clichês genéricos de IA:** evite "mergulhe nessa jornada", "fascinante enigma", "prepare-se para descobrir", "dive into", "fascinating journey".
+4. **Analogias concretas:** traduza números grandes ou conceitos difíceis em imagens do dia a dia fáceis de visualizar.
+5. **Pronúncia limpa para TTS:** escreva números e siglas de forma natural para fala, com acentuação 100% correta e sem palavras inteiras em CAIXA ALTA.

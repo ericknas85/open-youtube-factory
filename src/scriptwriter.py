@@ -104,21 +104,23 @@ def _call_groq_free(prompt: str, max_tokens: int = 1600, json_mode: bool = False
 
 
 def _run_pass1_researcher(topic: dict, lang_label: str, wiki_context: str) -> str:
-    """Passada 1 da Sala de Roteiro v2.0: Dossiê científico real (OpenRouter 550B :free + arXiv)."""
-    arxiv_context = enrich_topic_with_arxiv(topic, max_papers=3)
+    """Passada 1 da Sala de Roteiro v2.0: Dossiê factual real (OpenRouter 550B :free)."""
+    use_arxiv = bool((load_config().get("research") or {}).get("enable_arxiv", False))
+    arxiv_context = enrich_topic_with_arxiv(topic, max_papers=3) if use_arxiv else ""
+    niche = (load_config().get("project") or {}).get("niche", "documentários educativos")
     prompt = f"""
-Você é o Agente 1 (Pesquisador Científico Sênior) de um documentário nível Veritasium / Astrum / Cool Worlds.
+Você é o Agente 1 (Pesquisador Sênior) de um canal documental de altíssimo nível sobre: {niche}.
 Idioma do dossiê: {lang_label}
 Tema: {topic.get('title')}
 Resumo: {topic.get('summary')}
 {f'Wikipedia: {wiki_context}' if wiki_context else ''}
-{f'Artigos reais do arXiv:\n{arxiv_context}' if arxiv_context else ''}
+{f'Artigos recentes:\n{arxiv_context}' if arxiv_context else ''}
 
-Entregue um dossiê objetivo (máximo 12 linhas) contendo APENAS fatos científicos reais e verificáveis:
-1. 4 números/medidas exatas e datas reais (missões NASA/ESA/CERN/JWST ou estudos publicados).
-2. 1 paradoxo científico chocante ou contradição real que desafia o senso comum.
-3. 2 analogias físicas visuais concretas de escala (ex: estádio vs grão de areia, planeta vs moeda) fáceis de visualizar.
-4. 1 erro comum que leigos acreditam sobre esse tema (para desmistificar com impacto).
+Entregue um dossiê objetivo (máximo 12 linhas) contendo APENAS fatos reais e verificáveis:
+1. 4 números/medidas exatas e datas reais de fontes confiáveis ou estudos publicados.
+2. 1 paradoxo, reviravolta ou contradição real que desafia o senso comum.
+3. 2 analogias visuais concretas do dia a dia fáceis de imaginar.
+4. 1 erro comum que a maioria das pessoas acredita sobre esse tema (para desmistificar com impacto).
 Sem introduções, sem floreios, direto ao ponto.
 """.strip()
     return _call_openrouter_free(prompt, max_tokens=900)
@@ -469,7 +471,7 @@ REGRAS OBRIGATÓRIAS (SALA DE ROTEIRO v2.0 — STORYTELLING DE ALTA TENSÃO + AN
 3. O vídeo longo DEVE ter aproximadamente {target_minutes} minutos reais de narração (MÍNIMO OBRIGATÓRIO de {min_words} palavras faladas no total!), divididos em {target_scenes} cenas (cenas 2 em diante com 55 a 75 palavras cada) agrupadas em **EXATAMENTE 4 ou 5 grandes capítulos distintos** (reutilize o mesmo nome de "chapter" nas cenas do mesmo ato — NÃO invente um capítulo novo a cada cena!).
 4. Título com até 60 caracteres e "thumbnail_text" com 2 a 4 palavras em CAIXA ALTA que NÃO repitam as palavras do título (título e capa se completam!).
 5. Crie {shorts_count} Short(s) derivado(s) de 35 a 50 segundos (3 a 4 cenas curtas) com gancho imediato, etiqueta de dado ("label", ex: "400M ANOS") e "svg_motif" escolhido entre: ["telescope", "galaxy", "blackhole", "planet", "rocket", "radar", "atom"].
-6. TODOS os campos "visual_query" e "thumbnail_query" devem ser buscas CINEMATOGRÁFICAS ESPECÍFICAS em INGLÊS para a NASA/James Webb/Hubble (ex: "james webb deep field red galaxies", "carina nebula cosmic cliffs webb", "supermassive black hole accretion disk", "pillars of creation nebula"). NUNCA use termos abstratos ou corporativos como "science concept", "data network", "digital earth", "technology".
+6. TODOS os campos "visual_query" e "thumbnail_query" devem ser buscas CINEMATOGRÁFICAS ESPECÍFICAS em INGLÊS adequadas ao nicho do canal (cenas concretas e fotogênicas, zero texto na imagem). NUNCA use termos abstratos ou corporativos genéricos como "concept", "data network", "technology".
 7. No texto "narration", escreva números/siglas de forma pronunciável, sem colchetes e sem palavras inteiras em MAIÚSCULAS (para o TTS não soletrar). OBRIGATÓRIO: acentuação ortográfica 100% correta em todas as palavras e pontuação clara de respiração para entonação documental cinematográfica!
 
 RETORNE APENAS UM JSON VÁLIDO:
@@ -620,7 +622,7 @@ RETORNE APENAS JSON VÁLIDO:
             )
             last_chapters = [sc.get("chapter", "") for sc in scenes[-4:]]
             exp_prompt = f"""
-Você é o roteirista do canal Horizonte Cósmico / Cosmic Horizon ({lang_label}).
+Você é o roteirista do canal {cfg.get('project', {}).get('name', 'Meu Canal')} ({lang_label}).
 O roteiro abaixo sobre "{topic.get('title')}" ficou curto ({cur_words} palavras) e precisa atingir pelo menos {min_words} palavras para ultrapassar 8 minutos e 30 segundos reais no YouTube.
 
 Últimos capítulos já escritos: {last_chapters}

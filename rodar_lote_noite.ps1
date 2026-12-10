@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Rotina Noturna 100% Automática — Horizonte Cósmico (PT-BR) + Cosmic Horizon Docs (EN-US)
+    Rotina Noturna 100% Automática — Open YouTube Factory (PT-BR e/ou EN-US)
 .DESCRIPTION
     1. Produz os episódios passados por parâmetro em PT-BR (gera FLUX grátis via Cloudflare)
        e depois em EN-US (reaproveita 100% das imagens do cache visual — 0 custo, 2x mais rápido).

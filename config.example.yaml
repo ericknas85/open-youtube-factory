@@ -1,42 +1,41 @@
 project:
-  name: "My Documentary Channel"
+  name: "Meu Canal no YouTube"
   channel_names:
-    pt-BR: "Meu Canal Exemplo"
-    en-US: "My Channel Example"
-  niche: "Science, Space & Real Mysteries" # Change to ANY niche: History, Finance, Psychology, Health, True Crime...
+    pt-BR: "Meu Canal"
+    en-US: "My Channel"
+  tagline:
+    pt-BR: "HISTÓRIAS E DESCOBERTAS REAIS"
+    en-US: "REAL STORIES & DISCOVERIES"
+  niche: "Seu Nicho Aqui" # Ex.: Psicologia, História, Finanças, Saúde, Curiosidades, Negócios...
   default_languages:
     - "pt-BR"
-    - "en-US"
 
 research:
   max_topics_per_run: 15
-  rss_feeds:
-    - name: "NASA Breaking News"
-      url: "https://www.nasa.gov/rss/dyn/breaking_news.rss"
-    - name: "ScienceDaily Space & Time"
-      url: "https://www.sciencedaily.com/rss/space_time.xml"
-    - name: "Phys.org Space"
-      url: "https://phys.org/rss-feed/space-news/"
+  enable_arxiv: false       # Ative true apenas se o seu nicho for acadêmico/científico
+  enable_nasa_media: false  # Ative true apenas se o seu nicho usar fotos/vídeos de arquivo público
+  pixabay_category: ""      # Opcional: "education", "nature", "people", "business", "health", "travel"...
+  niche_visual_anchor: ""   # Opcional: palavra-chave em inglês adicionada às buscas de B-Roll
+  rss_feeds: []             # Preenchido automaticamente no setup guiado com fontes do seu nicho
 
 scriptwriter:
-  # Multi-Model Writers' Room v2.0 automatically uses:
-  # Pass 1: arXiv + OpenRouter (:free strictly $0) -> Pass 2: Gemini 3.5 Flash -> Pass 3: Groq Free
+  # Sala de Roteiro v2.0 (3 modelos gratuitos em sequência):
+  # Passada 1: OpenRouter (:free $0) -> Passada 2: Gemini 3.5 Flash -> Passada 3: Groq Free
   gemini_model: "gemini-3.5-flash"
   long_target_minutes: 10
   shorts_count: 2
   short_target_seconds: 45
 
 tts:
-  provider: "edge" # 100% free Microsoft Neural Voices + Spotify Pedalboard studio mastering
-  kokoro_url: "http://127.0.0.1:8880"
+  provider: "edge" # 100% grátis via Microsoft Neural Voices + masterização Spotify Pedalboard
 
 voices:
   pt-BR:
-    voice: "pt-BR-AntonioNeural"   # Female options: pt-BR-FranciscaNeural, pt-BR-ThalitaNeural
+    voice: "pt-BR-AntonioNeural"      # Femininas: pt-BR-FranciscaNeural, pt-BR-ThalitaNeural
     rate: "+0%"
     pitch: "-1Hz"
   en-US:
-    voice: "en-US-ChristopherNeural" # Female options: en-US-AvaNeural, en-US-JennyNeural
+    voice: "en-US-ChristopherNeural"  # Femininas: en-US-AvaNeural, en-US-JennyNeural
     rate: "+0%"
     pitch: "-1Hz"
 
@@ -49,16 +48,17 @@ video:
   enable_channel_intro: true
   enable_ai_visual_gate: true
   use_autoral_ai_visuals: true
-  # Customize the visual Style Bible for ANY niche (e.g. "Editorial 2D flat illustration", "Historical oil painting cinema", "Minimalist 3D pastel"):
-  style_bible: "Ultra-cinematic 70mm IMAX documentary still, dramatic volumetric lighting, rich dark shadows, photorealistic detail, zero text, zero watermarks, zero logos"
+  enable_special_motions: false # Gráficos 3D temáticos opcionais
+  # Personalize a Bíblia Visual para o estilo do SEU canal (ex.: Ilustração 2D, Cinema Realista, 3D Minimalista):
+  style_bible: "Ultra-cinematic documentary still, rich natural lighting, crisp composition, editorial depth of field, zero text, zero watermarks, zero logos"
   default_short_style: "video"
   target_lufs: -14
   enable_subtitles_long: false
   enable_subtitles_short: true
 
 youtube:
-  default_privacy: "private" # Batch uploader automatically schedules via publishAt
-  category_id: "28"          # 28 = Science & Tech | 27 = Education | 22 = People & Blogs | 24 = Entertainment
+  default_privacy: "private" # O agendador automático programa via publishAt
+  category_id: "27"          # 27 = Educação | 22 = Pessoas e Blogs | 24 = Entretenimento | 28 = Tecnologia
   made_for_kids: false
   contains_synthetic_media: true
   channels:

@@ -378,10 +378,10 @@ def build_video(
     scene_timings_meta: List[dict] = []
     elapsed = 0.0
 
-    # Distribui 6 animações científicas holográficas exclusivas ao longo do vídeo longo (v7.0!)
+    # Gráficos 3D temáticos opcionais (ativados somente se video.enable_special_motions: true no config.yaml)
     total_sc = max(len(scenes), 1)
     auto_motion_map = {}
-    if (not is_short) and total_sc >= 10:
+    if (not is_short) and total_sc >= 10 and bool(vcfg.get("enable_special_motions", False)):
         auto_motion_map = {
             max(2, int(total_sc * 0.12)): ("motion_radar", "VARREDURA DE RADAR CÓSMICO" if lang.startswith("pt") else "COSMIC RADAR SWEEP", ""),
             max(4, int(total_sc * 0.27)): ("motion_timeline", "LINHA DO TEMPO CÓSMICA" if lang.startswith("pt") else "COSMIC TIMELINE", ""),

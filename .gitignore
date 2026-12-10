@@ -21,7 +21,10 @@ assets/episode_cache/
 assets/music/real/
 assets/test_*.jpg
 assets/test_*.png
-branding/
+branding/*
+!branding/referencias/
+branding/referencias/*
+!branding/referencias/.gitkeep
 editorial/audit_youtube/
 editorial/RELATORIO_ANALYTICS.md
 editorial/simulacao_*.md

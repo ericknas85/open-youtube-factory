@@ -80,10 +80,10 @@ def run_for_language(
 
     # 2. Thumbnail (1920x1080 cinematográfica)
     print(f"[{lang}] Gerando Thumbnail: {long_data.get('thumbnail_text')}")
-    kicker_brand = "HORIZONTE CÓSMICO" if lang.startswith("pt") else "COSMIC HORIZON"
+    kicker_brand = (load_config().get("project", {}).get("channel_names", {}).get(lang) or load_config().get("project", {}).get("name", "MEU CANAL")).upper()
     thumb_jpg = generate_thumbnail(
         title_text=long_data.get("thumbnail_text", long_data["title"][:24]),
-        visual_query=long_data.get("thumbnail_query", "deep space galaxy"),
+        visual_query=long_data.get("thumbnail_query", "cinematic documentary background"),
         output_jpg=out_dir / f"{slug}_thumbnail.jpg",
         work_dir=work_dir,
         kicker=kicker_brand,
@@ -251,9 +251,12 @@ def main():
     langs = args.langs or cfg["project"]["default_languages"]
     short_style = args.short_style or cfg.get("video", {}).get("default_short_style", "video")
 
-    print("[pipeline] Buscando pautas recentes em Ciência, Espaço e Mistérios...")
-    new_topics = fetch_new_topics()
-    print(f"[pipeline] {len(new_topics)} novas pautas adicionadas ao banco.")
+    if not args.editorial_id and not args.topic:
+        print(f"[pipeline] Buscando pautas recentes no nicho '{cfg.get('project', {}).get('niche', '')}'...", flush=True)
+        new_topics = fetch_new_topics()
+        print(f"[pipeline] {len(new_topics)} novas pautas adicionadas ao banco.", flush=True)
+    else:
+        new_topics = []
 
     if args.research_only:
         for t in new_topics[:10]:

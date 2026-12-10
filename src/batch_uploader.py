@@ -92,7 +92,7 @@ def discover_ready_episodes(langs: List[str], min_date_prefix: str = "2026-12-08
                         "mp4": s_mp4,
                         "title": s_meta.get("title", f"Short #{idx} #shorts"),
                         "description": s_meta.get("description", "#shorts"),
-                        "tags": s_meta.get("tags", ["shorts", "space", "science"]),
+                        "tags": s_meta.get("tags", ["shorts", "video"]),
                     })
 
             by_lang_slug[lg][slug] = {
