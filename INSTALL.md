@@ -152,6 +152,7 @@ Só avance quando os itens obrigatórios estiverem `[OK]`!
    - Criar 1 projeto grátis
    - Ativar **YouTube Data API v3** e **YouTube Analytics API**
    - Configurar Tela de Permissão OAuth com os 3 escopos (`youtube.upload`, `youtube.readonly`, `yt-analytics.readonly`)
+   - **Dica essencial (evita token vencer em 7 dias):** na aba **Branding**, preencha um link de Página inicial/Privacidade + 1 domínio autorizado → Salvar → vá em **Público-alvo (Audience)** → clique em **"Publicar app" (Publish App)**. *(Os avisos da Central de Verificação podem ser ignorados para uso próprio; na 1ª autorização no navegador basta clicar em Avançado → Continuar.)*
    - Baixar o arquivo JSON de credenciais OAuth (tipo *App para computador*) e salvar como `credentials\client_secret_pt.json` (e `_en.json` se bilíngue).
 3. Simule a grade (`--dry-run`) e teste **1 agendamento real (`--limit 1`)**:
    ```powershell
