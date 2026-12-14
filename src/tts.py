@@ -213,12 +213,15 @@ def synthesize_scene(
             v_use = voices_to_try[attempt % len(voices_to_try)]
             try:
                 word_timings = asyncio.run(
-                    _synthesize_edge_async(
-                        text=clean_text,
-                        output_mp3=output_mp3,
-                        voice=v_use,
-                        rate=voice_cfg.get("rate", "+0%"),
-                        pitch=voice_cfg.get("pitch", "+0Hz"),
+                    asyncio.wait_for(
+                        _synthesize_edge_async(
+                            text=clean_text,
+                            output_mp3=output_mp3,
+                            voice=v_use,
+                            rate=voice_cfg.get("rate", "+0%"),
+                            pitch=voice_cfg.get("pitch", "+0Hz"),
+                        ),
+                        timeout=45.0,
                     )
                 )
                 last_err = None

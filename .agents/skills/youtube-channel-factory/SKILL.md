@@ -1,6 +1,6 @@
 ---
 name: youtube-channel-factory
-description: Assistente interativo em 8 etapas para criar, validar, configurar e automatizar um canal completo do YouTube (longos + Shorts, 1 ou 2 idiomas) em QUALQUER nicho a R$ 0/mês usando Open YouTube Factory. Ative sempre que o usuário pedir para criar um novo canal, instalar ou configurar este projeto, escolher nicho, configurar chaves grátis ou ativar agendamento e relatórios automáticos.
+description: Interactive 8-step assistant (EN & PT-BR) to create, validate, configure, and automate a full YouTube channel (long-form + Shorts, 1 or 2 languages) in any niche at $0/month using Open YouTube Factory. Make sure to use this skill whenever the user asks to create a new YouTube channel, install or configure Open YouTube Factory, pick a niche, set up free API keys (Gemini, Cloudflare FLUX, Groq, OpenRouter), or enable auto-scheduling and analytics reports.
 ---
 
 # YouTube Channel Factory — Assistente Interativo (100% Iniciantes)
