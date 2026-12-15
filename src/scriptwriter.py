@@ -518,7 +518,7 @@ RETORNE APENAS UM JSON VÁLIDO:
 }}
 """.strip()
 
-    client = genai.Client(api_key=api_key, http_options={"timeout": 90000})
+    client = genai.Client(api_key=api_key, http_options={"timeout": 60})
     # Passada 2 (Roteirista Documental): prioriza gemini-3.5-flash completo antes de flash-lite!
     fallback_models = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", model_name, "gemini-3.1-flash-lite"]
     # Remove duplicatas preservando a ordem
