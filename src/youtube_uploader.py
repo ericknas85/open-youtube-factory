@@ -61,8 +61,8 @@ def upload_video(
     service = get_youtube_service(lang=lang)
     body = {
         "snippet": {
-            "title": title[:100],
-            "description": description[:4900],
+            "title": title.replace("<", "").replace(">", "")[:100],
+            "description": description.replace("<", "").replace(">", "")[:4900],
             "tags": tags[:15],
             "categoryId": str(yt_cfg.get("category_id", "28")),
             "defaultLanguage": lang,

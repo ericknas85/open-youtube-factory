@@ -2,6 +2,33 @@ import subprocess
 from pathlib import Path
 from typing import List, Optional, Set, Tuple
 
+_QSV_AVAILABLE: Optional[bool] = None
+
+
+def _has_qsv() -> bool:
+    """Detecta uma única vez se o Intel QuickSync (h264_qsv) funciona neste hardware."""
+    global _QSV_AVAILABLE
+    if _QSV_AVAILABLE is None:
+        try:
+            r = subprocess.run(
+                ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=320x180:d=0.2",
+                 "-c:v", "h264_qsv", "-f", "null", "-"],
+                capture_output=True, timeout=8,
+            )
+            _QSV_AVAILABLE = (r.returncode == 0)
+            if _QSV_AVAILABLE:
+                print("[video_builder] Aceleração GPU Intel QuickSync (h264_qsv) ATIVADA!")
+        except Exception:
+            _QSV_AVAILABLE = False
+    return _QSV_AVAILABLE
+
+
+def _venc_args(crf: int = 20) -> List[str]:
+    """Retorna flags de encoder H.264 usando Intel QuickSync (GPU) com fallback automático para CPU."""
+    if _has_qsv():
+        return ["-c:v", "h264_qsv", "-preset", "veryfast", "-global_quality", str(crf)]
+    return ["-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf)]
+
 from src.config import BASE_DIR, load_config
 from src.intro_builder import ensure_channel_intro
 from src.media_fetcher import fetch_visual_asset, generate_pollinations_image
@@ -115,7 +142,7 @@ def _render_visual_take(
             [
                 "-loop", "1", "-i", str(asset_path),
                 "-vf", vf, "-an",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                *_venc_args(21),
                 "-t", f"{take_duration:.3f}",
                 str(output_video_only),
             ]
@@ -130,7 +157,7 @@ def _render_visual_take(
             [
                 "-stream_loop", "-1", "-i", str(asset_path),
                 "-vf", vf, "-an",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                *_venc_args(21),
                 "-t", f"{take_duration:.3f}",
                 str(output_video_only),
             ]
@@ -315,7 +342,7 @@ def _render_scene_multitake(
             + [
                 "-filter_complex", ";".join(fc_parts),
                 "-map", f"[{prev_lbl}]",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                *_venc_args(20),
                 "-pix_fmt", "yuv420p", "-r", str(fps), "-an",
                 str(vis_joined),
             ]
@@ -328,7 +355,7 @@ def _render_scene_multitake(
             "-i", str(audio_path),
             "-vf", f"fade=t=in:st=0:d=0.30,fade=t=out:st={fade_out_st:.2f}:d=0.30",
             "-map", "0:v:0", "-map", "1:a:0",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(fps),
+            *_venc_args(19), "-pix_fmt", "yuv420p", "-r", str(fps),
             "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k",
             "-shortest", str(output_clip),
         ]
@@ -615,7 +642,7 @@ def build_video(
     ]
 
     if video_filter:
-        ffmpeg_args += ["-vf", video_filter, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20"]
+        ffmpeg_args += ["-vf", video_filter, *_venc_args(20)]
     else:
         ffmpeg_args += ["-c:v", "copy"]
 
