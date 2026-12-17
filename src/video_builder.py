@@ -45,6 +45,7 @@ from src.native_motion import (
 )
 from src.sfx import ensure_sfx_pack
 from src.tts import build_dynamic_ass_subtitles, get_audio_duration, synthesize_scene
+from src.v8_director import SUPPORTED_LAYERS as V8_LAYERS, render_v8_layer
 
 
 def _run_ffmpeg(args: List[str], timeout_sec: int = 180) -> None:
@@ -188,6 +189,9 @@ def _render_scene_multitake(
     callout_start: float = 0.7,
     episode_cache_dir: Optional[Path] = None,
     cache_prefix: str = "long",
+    visual_layer: Optional[dict] = None,
+    primary_accent: str = "#F5D58E",
+    secondary_accent: str = "#38BDF8",
 ) -> Tuple[Path, int]:
     """
     Motor v3.0 Multi-Take Cinematográfico:
@@ -220,6 +224,29 @@ def _render_scene_multitake(
 
     for t_idx in range(num_takes):
         t_out = work_dir / f"s{scene_index:02d}_take_{t_idx}.mp4"
+
+        # 0. Motor Híbrido v8.0 Universal (Diretor Visual Dinâmico — 7 camadas agnósticas de nicho)
+        if (not is_short) and t_idx == 0 and isinstance(visual_layer, dict) and str(visual_layer.get("type", "")).lower() in V8_LAYERS:
+            try:
+                bg_img = None
+                if episode_cache_dir is not None:
+                    cached = sorted(episode_cache_dir.glob("*.jpg"))
+                    if cached:
+                        bg_img = cached[scene_index % len(cached)]
+                render_v8_layer(
+                    layer_spec=visual_layer,
+                    duration=take_dur,
+                    output_mp4=t_out,
+                    bg_image_path=bg_img,
+                    primary_hex=primary_accent,
+                    secondary_hex=secondary_accent,
+                    fps=fps,
+                    encoder_args=_venc_args(20),
+                )
+                take_files.append(t_out)
+                continue
+            except Exception as exc:
+                print(f"  -> Aviso v8_director ({visual_layer.get('type')}): {exc}", flush=True)
 
         # 1. 6 Gráficos Científicos Holográficos Nativos v7.0 (100% Python/FFmpeg, zero sobreposição, 3D real!)
         if (not is_short) and t_idx == 0 and motion_type in (
@@ -513,6 +540,9 @@ def build_video(
             callout_start=c_start,
             episode_cache_dir=episode_cache_dir,
             cache_prefix=cache_prefix,
+            visual_layer=(scene.get("visual_layer") if bool(vcfg.get("v8_hybrid_enabled", False)) else None),
+            primary_accent=str(vcfg.get("primary_accent", "#F5D58E")),
+            secondary_accent=str(vcfg.get("secondary_accent", "#38BDF8")),
         )
         scene_clips.append(clip_path)
         tag_m = f" | motion:{m_type}" if m_type else ""

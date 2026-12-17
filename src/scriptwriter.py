@@ -473,6 +473,15 @@ REGRAS OBRIGATÓRIAS (SALA DE ROTEIRO v2.0 — STORYTELLING DE ALTA TENSÃO + AN
 5. Crie {shorts_count} Short(s) derivado(s) de 35 a 50 segundos (3 a 4 cenas curtas) com gancho imediato, etiqueta de dado ("label", ex: "400M ANOS") e "svg_motif" escolhido entre: ["telescope", "galaxy", "blackhole", "planet", "rocket", "radar", "atom"].
 6. TODOS os campos "visual_query" e "thumbnail_query" devem ser buscas CINEMATOGRÁFICAS ESPECÍFICAS em INGLÊS adequadas ao nicho do canal (cenas concretas e fotogênicas, zero texto na imagem). NUNCA use termos abstratos ou corporativos genéricos como "concept", "data network", "technology".
 7. No texto "narration", escreva números/siglas de forma pronunciável, sem colchetes e sem palavras inteiras em MAIÚSCULAS (para o TTS não soletrar). OBRIGATÓRIO: acentuação ortográfica 100% correta em todas as palavras e pontuação clara de respiração para entonação documental cinematográfica!
+8. DIRETOR VISUAL DINÂMICO v8.0 (Regra 70/20/10 — NUNCA em posições fixas!): em 6 a 9 cenas-chave do vídeo longo onde realmente faça sentido narrativo (no máximo 3 do tipo "skia_doc"), inclua o campo opcional "visual_layer" com dados 100% REAIS e exclusivos deste episódio:
+   - {{"type": "polaroid_archive", "kicker": "...", "headline": "...", "label": "...", "sublabel": "...", "summary": "..."}}
+   - {{"type": "quad_grid", "headline": "...", "items": [{{"title": "...", "detail": "..."}} x4]}}
+   - {{"type": "split_comparison", "left": {{"tag": "...", "title": "...", "metric": "...", "detail": "..."}}, "right": {{"tag": "...", "title": "...", "metric": "...", "detail": "..."}}}}
+   - {{"type": "dynamic_timeline", "headline": "...", "events": [{{"date": "...", "label": "...", "highlight": false}} x4]}}
+   - {{"type": "telemetry_card", "kicker": "...", "headline": "...", "stats": [{{"label": "...", "value": "..."}} x3-4]}}
+   - {{"type": "editorial_quote", "quote": "...", "author": "..."}}
+   - {{"type": "skia_doc", "publication": "...", "date_line": "...", "highlight": "...", "stamp": "...", "counter_label": "...", "counter_value": "...", "counter_sub": "..."}}
+   Nas demais ~70% das cenas, omita "visual_layer" para manter B-Roll cinematográfico limpo.
 
 RETORNE APENAS UM JSON VÁLIDO:
 {{
