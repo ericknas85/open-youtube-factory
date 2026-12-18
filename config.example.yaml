@@ -59,6 +59,8 @@ video:
   v8_hybrid_enabled: true
   primary_accent: "#F5D58E"
   secondary_accent: "#38BDF8"
+  enable_starfield: false      # Ative (true) apenas para canais de espaço/astronomia
+  enable_nasa_library: false   # Ative (true) apenas para canais de espaço/astronomia
 
 youtube:
   default_privacy: "private" # O agendador automático programa via publishAt

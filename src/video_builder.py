@@ -156,7 +156,7 @@ def _render_visual_take(
         )
         _run_ffmpeg(
             [
-                "-stream_loop", "-1", "-i", str(asset_path),
+                "-i", str(asset_path),
                 "-vf", vf, "-an",
                 *_venc_args(21),
                 "-t", f"{take_duration:.3f}",
@@ -451,7 +451,7 @@ def build_video(
 
     for idx, scene in enumerate(scenes):
         narration = scene["narration"].strip()
-        visual_query = scene.get("visual_query", "deep space nebula galaxy")
+        visual_query = scene.get("visual_query", "cinematic documentary editorial scene")
 
         # Title Card Cinematográfico de Ato em tela cheia (v5.5 nativo Python/FFmpeg, até 4 atos)
         ch_raw = (scene.get("chapter") or "").strip()

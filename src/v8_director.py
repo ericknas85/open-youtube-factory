@@ -425,7 +425,7 @@ def render_v8_layer(
         img.save(still)
         cmd = [
             "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-            "-loop", "1", "-t", f"{duration:.3f}", "-i", str(still),
+            "-i", str(still),
             "-vf", zp, "-an",
             *enc, "-pix_fmt", "yuv420p", "-r", str(fps),
             str(output_mp4),

@@ -84,13 +84,17 @@ def _make_stars(n: int = 160, seed: int = 42):
 
 
 def _draw_stars(draw: ImageDraw.ImageDraw, stars: list, t: float, alpha_scale: float = 1.0):
-    for x0, y0, r, sp, is_gold, phase in stars:
-        x = (x0 + t * sp) % W
-        y = (y0 - t * sp * 0.18) % H
-        tw = 0.55 + 0.45 * math.sin(t * 2.5 + phase)
-        a = int(min(255, 220 * tw * alpha_scale))
-        col = (245, 213, 142, a) if is_gold else (210, 232, 255, a)
-        draw.ellipse([x - r, y - r, x + r, y + r], fill=col)
+    """Partículas/estrelas só desenham se video.enable_starfield: true no config.yaml (White-Label)."""
+    try:
+        from src.config import load_config
+        if not bool(load_config().get("video", {}).get("enable_starfield", False)):
+            return
+    except Exception:
+        return
+    import math
+    for x, y, r, phase in stars:
+        tw = int((120 + 110 * math.sin(t * 2.2 + phase)) * alpha_scale)
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=(225, 238, 255, max(0, min(255, tw))))
 
 
 def _build_act_chime(out_wav: Path, duration: float = 2.6) -> Path:

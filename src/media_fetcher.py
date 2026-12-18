@@ -33,12 +33,8 @@ BANNED_METADATA_TERMS = {
 
 
 def _anchor_space_query(query: str) -> str:
-    """Adiciona âncora visual opcional do nicho (config.yaml -> research.niche_visual_anchor)."""
-    q = (query or "").strip()
-    anchor = ((load_config().get("research") or {}).get("niche_visual_anchor") or "").strip()
-    if anchor and anchor.lower() not in q.lower():
-        return f"{q} {anchor}".strip()
-    return q
+    """White-Label: mantém a query limpa do nicho sem injetar palavras de espaço."""
+    return (query or "cinematic documentary scene").strip()
 
 
 def _has_banned_terms(text: str) -> bool:
@@ -242,6 +238,9 @@ def _search_nasa_video(
     base_name: str,
     used_urls: Set[str],
 ) -> Optional[Tuple[Path, str]]:
+    from src.config import load_config
+    if not bool(load_config().get("video", {}).get("enable_nasa_library", False)):
+        return None
     """
     Busca vídeos reais em HD da biblioteca oficial da NASA (100% grátis, sem chave, domínio público).
     Excelente alternativa ao Pexels para B-Roll espacial cinematográfico!
@@ -316,6 +315,9 @@ def _search_nasa_image(
     base_name: str,
     used_urls: Set[str],
 ) -> Optional[Tuple[Path, str]]:
+    from src.config import load_config
+    if not bool(load_config().get("video", {}).get("enable_nasa_library", False)):
+        return None
     """
     NASA Images API — apenas FOTOS (nunca vídeos editados com cartelas!) + filtro de título + Portão de Visão IA.
     """
