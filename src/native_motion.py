@@ -84,17 +84,45 @@ def _make_stars(n: int = 160, seed: int = 42):
 
 
 def _draw_stars(draw: ImageDraw.ImageDraw, stars: list, t: float, alpha_scale: float = 1.0):
-    """Partículas/estrelas só desenham se video.enable_starfield: true no config.yaml (White-Label)."""
+    """Desenha micro-movimento ambiente conforme video.ambient_motion_style no config.yaml (White-Label)."""
+    import math
     try:
         from src.config import load_config
-        if not bool(load_config().get("video", {}).get("enable_starfield", False)):
-            return
+        vcfg = load_config().get("video", {})
+        style = str(vcfg.get("ambient_motion_style", "none")).strip().lower()
+        p_hex = str(vcfg.get("primary_accent", "#C5FF35")).strip().lstrip("#")
+        accent = (int(p_hex[0:2], 16), int(p_hex[2:4], 16), int(p_hex[4:6], 16)) if len(p_hex) == 6 else (197, 255, 53)
     except Exception:
+        style, accent = "editorial_grid", (197, 255, 53)
+
+    if style == "none":
         return
-    import math
-    for x, y, r, phase in stars:
-        tw = int((120 + 110 * math.sin(t * 2.2 + phase)) * alpha_scale)
-        draw.ellipse((x - r, y - r, x + r, y + r), fill=(225, 238, 255, max(0, min(255, tw))))
+    if style == "stars":
+        for x, y, r, phase in stars:
+            tw = int((120 + 110 * math.sin(t * 2.2 + phase)) * alpha_scale)
+            draw.ellipse((x - r, y - r, x + r, y + r), fill=(225, 238, 255, max(0, min(255, tw))))
+        return
+    if style == "light_sweep":
+        cx = int(((t % 6.0) / 6.0) * (W + 600) - 300)
+        for dx in range(-260, 261, 20):
+            a = int(32 * alpha_scale * (1.0 - abs(dx) / 260.0))
+            draw.line([(cx + dx, 0), (cx + dx - 220, H)], fill=accent + (max(0, a),), width=20)
+        return
+    if style == "editorial_grid":
+        step = 120
+        ox = int((t * 18) % step)
+        oy = int((t * 10) % step)
+        ga = max(4, int(16 * alpha_scale))
+        for x in range(-step, W + step, step):
+            draw.line([(x + ox, 0), (x + ox, H)], fill=(243, 240, 231, ga), width=1)
+        for y in range(-step, H + step, step):
+            draw.line([(0, y + oy), (W, y + oy)], fill=(243, 240, 231, ga), width=1)
+        for x in range(-step, W + step, step * 2):
+            for y in range(-step, H + step, step * 2):
+                px, py = x + ox, y + oy
+                pulse = int((55 + 85 * (0.5 + 0.5 * math.sin(t * 2.5 + (x + y) * 0.01))) * alpha_scale)
+                draw.line([(px - 6, py), (px + 6, py)], fill=accent + (max(0, min(255, pulse)),), width=2)
+                draw.line([(px, py - 6), (px, py + 6)], fill=accent + (max(0, min(255, pulse)),), width=2)
 
 
 def _build_act_chime(out_wav: Path, duration: float = 2.6) -> Path:

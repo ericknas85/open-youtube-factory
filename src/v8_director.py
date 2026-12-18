@@ -91,6 +91,18 @@ def _make_backdrop(bg_path: Optional[Path], blur: int = 22, dim: float = 0.28) -
     return Image.new("RGBA", (W, H), DARK_BG + (255,))
 
 
+def _fit_font(draw: ImageDraw.ImageDraw, text: str, max_w: int, start_size: int, min_size: int = 18,
+              bold: bool = False, mono: bool = False, serif: bool = False) -> ImageFont.FreeTypeFont:
+    """Garante respiro tipográfico (padding mínimo) reduzindo a fonte automaticamente se o texto for longo."""
+    size = start_size
+    while size > min_size:
+        f = load_font(size, bold=bold, mono=mono, serif=serif)
+        if draw.textbbox((0, 0), text or "", font=f)[2] <= max_w:
+            return f
+        size -= 2
+    return load_font(min_size, bold=bold, mono=mono, serif=serif)
+
+
 def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int, max_lines: int = 4) -> List[str]:
     words = (text or "").split()
     lines, cur = [], ""
@@ -283,7 +295,8 @@ def _draw_telemetry_card(data: Dict[str, Any], bg_path: Optional[Path], primary:
     for st in stats[:4]:
         d.line([(px + 42, sy - 14), (px + pw - 42, sy - 14)], fill=(255, 255, 255, 40), width=1)
         d.text((px + 42, sy), str(st.get("label", "")).upper()[:34], font=load_font(22, bold=True), fill=MUTED + (255,))
-        d.text((px + 42, sy + 32), str(st.get("value", ""))[:26], font=load_font(46, bold=True), fill=primary + (255,))
+        val_s = str(st.get("value", ""))[:26]
+        d.text((px + 44, sy + 32), val_s, font=_fit_font(d, val_s, pw - 96, 46, 22, bold=True), fill=primary + (255,))
         sy += 145
     return Image.alpha_composite(frame, ov)
 
@@ -373,7 +386,8 @@ def _draw_skia_doc(data: Dict[str, Any], bg_path: Optional[Path], primary: Tuple
         cx = 1340
         od.rounded_rectangle((cx, 330, cx + 490, 660), radius=12, fill=(10, 15, 26, 235), outline=primary + (240,), width=3)
         od.text((cx + 36, 380), str(data.get("counter_label", "MARCO")).upper()[:22], font=load_font(24, bold=True), fill=secondary + (255,))
-        od.text((cx + 36, 435), counter_val[:14], font=load_font(78, bold=True), fill=primary + (255,))
+        cv = counter_val[:18]
+        od.text((cx + 40, 435), cv, font=_fit_font(od, cv, 490 - 84, 74, 30, bold=True), fill=primary + (255,))
         od.text((cx + 36, 550), str(data.get("counter_sub", ""))[:28], font=load_font(24, bold=False), fill=MUTED + (255,))
         frame = Image.alpha_composite(frame, ov)
 

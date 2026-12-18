@@ -20,7 +20,7 @@ class TestWhiteLabelV21(unittest.TestCase):
     def test_config_example_has_whitelabel_flags(self):
         cfg = (ROOT / "config.example.yaml").read_text(encoding="utf-8")
         self.assertIn("v8_hybrid_enabled: true", cfg)
-        self.assertIn("enable_starfield: false", cfg)
+        self.assertIn("ambient_motion_style:", cfg)
         self.assertIn("enable_nasa_library: false", cfg)
 
     def test_no_space_hardcodes_or_broll_loop(self):
@@ -33,7 +33,7 @@ class TestWhiteLabelV21(unittest.TestCase):
         self.assertNotIn("deep space nebula galaxy", mf)
 
         nm = (ROOT / "src" / "native_motion.py").read_text(encoding="utf-8")
-        self.assertIn("enable_starfield", nm)
+        self.assertIn("ambient_motion_style", nm)
 
     def test_qa_reviewer_imports(self):
         import src.qa_reviewer as qa
