@@ -20,6 +20,22 @@ param(
 )
 
 Set-Location $PSScriptRoot
+
+# Desativa QuickEdit Mode do Console Windows (clicar na janela nunca mais congela a produção!)
+Add-Type -Namespace Win32 -Name ConsoleHelper -MemberDefinition @"
+[DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr GetStdHandle(int nStdHandle);
+[DllImport("kernel32.dll", SetLastError=true)] public static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
+[DllImport("kernel32.dll", SetLastError=true)] public static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
+"@ -ErrorAction SilentlyContinue
+try {
+    $h = [Win32.ConsoleHelper]::GetStdHandle(-10)
+    $mode = [uint32]0
+    if ([Win32.ConsoleHelper]::GetConsoleMode($h, [ref]$mode)) {
+        $newMode = ($mode -band (-bnot [uint32]0x0040)) -bor [uint32]0x0080
+        [void][Win32.ConsoleHelper]::SetConsoleMode($h, $newMode)
+    }
+} catch {}
+
 $py = ".\.venv\Scripts\python.exe"
 
 Write-Host "`n================================================================" -ForegroundColor Cyan
