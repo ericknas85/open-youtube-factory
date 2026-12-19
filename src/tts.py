@@ -278,6 +278,16 @@ def _fmt_ass_time(seconds: float) -> str:
     return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
 
 
+def _hex_to_ass_bgr(hex_color: str, fallback: str = "{accent_ass}") -> str:
+    try:
+        h = hex_color.strip().lstrip("#")
+        if len(h) == 6:
+            return f"&H00{h[4:6].upper()}{h[2:4].upper()}{h[0:2].upper()}"
+    except Exception:
+        pass
+    return fallback
+
+
 def build_dynamic_ass_subtitles(
     all_word_timings: List[dict],
     output_ass: Path,
@@ -292,6 +302,7 @@ def build_dynamic_ass_subtitles(
     font_size = 82 if height > width else 52
     # Zona segura do YouTube Shorts: ~34% acima da borda inferior (evita botões/descrição)
     margin_v = int(height * 0.32) if height > width else 90
+    accent_ass = _hex_to_ass_bgr(str(load_config().get("video", {}).get("primary_accent", "#C5FF35")))
 
     header = f"""[Script Info]
 ScriptType: v4.00+
@@ -302,7 +313,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Bahnschrift,{font_size},&H00FFFFFF,&H008ED5F5,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,90,90,{margin_v},1
+Style: Default,Bahnschrift,{font_size},&H00FFFFFF,{accent_ass},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,110,110,{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -315,10 +326,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         start = chunk[0]["start"]
         end = max(chunk[-1]["end"], start + 0.25)
         words_up = [w["text"].upper().replace("{", "").replace("}", "") for w in chunk]
-        # Destaca a palavra mais longa do bloco em ouro champanhe (#F5D58E -> BGR &H008ED5F5&)
+        # Destaca a palavra mais longa do bloco em ouro champanhe (#F5D58E -> BGR {accent_ass}&)
         if len(words_up) >= 2:
             longest_idx = max(range(len(words_up)), key=lambda idx: len(words_up[idx]))
-            words_up[longest_idx] = f"{{\\c&H008ED5F5&}}{words_up[longest_idx]}{{\\c&HFFFFFF&}}"
+            words_up[longest_idx] = f"{{\\c{accent_ass}&}}{words_up[longest_idx]}{{\\c&HFFFFFF&}}"
         safe_text = " ".join(words_up)
         lines.append(
             f"Dialogue: 0,{_fmt_ass_time(start)},{_fmt_ass_time(end)},Default,,0,0,0,,{safe_text}\n"

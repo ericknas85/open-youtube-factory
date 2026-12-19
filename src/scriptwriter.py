@@ -688,3 +688,55 @@ RETORNE APENAS UM JSON VÁLIDO:
     data["slug"] = _slugify(data.get("slug") or topic.get("title", "video"))
     data["lang"] = lang
     return _apply_qa_gates(data, lang=lang)
+
+
+def _agent4_editorial_proofread(package: dict, lang: str) -> dict:
+    """Agente 4 (Groq Free — $0.00): revisa ortografia de títulos, capítulos e callouts antes da renderização."""
+    import os, json, requests
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    if not groq_key:
+        package = _agent4_editorial_proofread(package, lang)
+    return package
+    lv = package.get("long_video") or {}
+    scenes = lv.get("scenes") or []
+    items = {"title": lv.get("title", ""), "thumbnail_text": lv.get("thumbnail_text", ""), "chapters": {}, "callouts": {}}
+    for idx, s in enumerate(scenes):
+        if s.get("chapter"):
+            items["chapters"][str(idx)] = s["chapter"]
+        if s.get("data_callout"):
+            items["callouts"][str(idx)] = s["data_callout"]
+    try:
+        resp = requests.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"},
+            json={
+                "model": "llama-3.3-70b-versatile",
+                "temperature": 0.1,
+                "messages": [
+                    {"role": "system", "content": f"You are a strict copy-editor for {lang}. Fix ONLY spelling/typo/accent errors in the JSON strings (e.g. 'O JOGGO OCULTO' -> 'O JOGO OCULTO'). Keep the exact same JSON structure and keys. Return ONLY valid JSON."},
+                    {"role": "user", "content": json.dumps(items, ensure_ascii=False)},
+                ],
+            },
+            timeout=25,
+        )
+        if resp.status_code == 200:
+            raw = resp.json()["choices"][0]["message"]["content"].strip()
+            a, b = raw.find("{"), raw.rfind("}")
+            if a != -1 and b != -1:
+                fixed = json.loads(raw[a:b + 1])
+                if fixed.get("title"):
+                    lv["title"] = fixed["title"]
+                if fixed.get("thumbnail_text"):
+                    lv["thumbnail_text"] = fixed["thumbnail_text"]
+                for k, v in (fixed.get("chapters") or {}).items():
+                    i = int(k)
+                    if 0 <= i < len(scenes) and v:
+                        scenes[i]["chapter"] = v
+                for k, v in (fixed.get("callouts") or {}).items():
+                    i = int(k)
+                    if 0 <= i < len(scenes) and v:
+                        scenes[i]["data_callout"] = v
+                print("[sala-v3][Agente 4 - Groq Free] Revisão ortográfica de títulos/capítulos concluída ($0.00)", flush=True)
+    except Exception:
+        pass
+    return package
