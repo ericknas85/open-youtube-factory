@@ -23,7 +23,7 @@ scriptwriter:
   # Passada 1: OpenRouter (:free $0) -> Passada 2: Gemini 3.5 Flash -> Passada 3: Groq Free
   gemini_model: "gemini-3.5-flash"
   long_target_minutes: 10
-  shorts_count: 2
+  shorts_count: 2             # Escolha livre do usuário: 0, 1, 2, 3+ Shorts derivados por episódio longo
   short_target_seconds: 45
 
 tts:

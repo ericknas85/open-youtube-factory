@@ -17,3 +17,5 @@ Siga rigorosamente o roteiro em **`INSTALL.md`** na raiz do projeto, respeitando
 ## Definition of Done
 
 `verificar_ambiente.py` reports `[OK]` across Python, FFmpeg, `.env`, `config.yaml`, and free APIs, and the user has a verified dry-run or ready overnight batch command.
+
+> **REGRA OBRIGATÓRIA DE FLEXIBILIDADE:** NUNCA trave o planejamento da temporada em 20 episódios ou 2 Shorts por episódio! Sempre pergunte ao usuário **quantos episódios** ele deseja produzir (1, 5, 10, 12, 24 ou ilimitados) e **quantos Shorts derivados por vídeo longo** (`0`, `1`, `2`, `3` ou mais -> `scriptwriter.shorts_count` no `config.yaml`).

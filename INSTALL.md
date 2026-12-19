@@ -52,7 +52,7 @@ Só avance para a Etapa 1 quando `python`, `ffmpeg` e `.venv` estiverem 100% ins
 ## Etapa 2 — Formato, Idiomas, Voz e Estilo Visual
 
 Pergunte ao usuário (uma pergunta de múltipla escolha por vez ou em bloco limpo):
-1. **Formato:** Vídeos longos (8–12 min) + 2 Shorts por episódio, ou apenas Shorts (`9:16`)?
+1. **Formato e Quantidade (100% livre — NUNCA fixe em 20 episódios ou 2 Shorts!):** Pergunte ao usuário **quantos episódios longos** ele deseja planejar na temporada (ex.: 1, 5, 10, 12, 24 ou quantos quiser) e **quantos Shorts derivados por episódio** (`0`, `1`, `2`, `3` ou mais, gravando em `scriptwriter.shorts_count` no `config.yaml`).
 2. **Idioma:** Só Português (`pt-BR`), só Inglês (`en-US`), ou Bilíngue (`pt-BR` + `en-US`, reaproveitando 100% das imagens entre os dois idiomas)?
 3. **Voz do narrador:** Masculina ou Feminina? (Ex.: `pt-BR-AntonioNeural`, `pt-BR-FranciscaNeural`, `pt-BR-ThalitaNeural`, `en-US-ChristopherNeural`, `en-US-AvaNeural`).
 4. **Estilo Visual das Imagens:**
