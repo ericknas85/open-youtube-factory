@@ -10,6 +10,10 @@
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square)](#manual-installation)
 [![Language](https://img.shields.io/badge/Docs-EN%20%7C%20PT--BR-a78bfa?style=flat-square)](README.pt-BR.md)
 
+<p align="center">
+  <img src="assets/youtube-factory-demo.gif" alt="Animated pipeline from research to scheduling and analytics" width="760" />
+</p>
+
 **[English](README.md) | [Português (Brasil)](README.pt-BR.md)**
 
 </div>
