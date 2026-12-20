@@ -67,14 +67,14 @@ INTRO_HTML = r"""<!DOCTYPE html>
   }
   #title {
     font-size: 92px; font-weight: 800; text-transform: uppercase;
-    background: linear-gradient(90deg, #E2E8F0 0%, #FFFFFF 38%, #F5D58E 78%, #E5B964 100%);
+    background: linear-gradient(90deg, #E2E8F0 0%, #FFFFFF 38%, #FFFFFF 78%, #E5B964 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.85));
     opacity: 0; white-space: nowrap;
   }
   #divider {
     height: 2px; width: 0px; margin: 22px 0 20px;
-    background: linear-gradient(90deg, transparent 0%, #38BDF8 25%, #F5D58E 75%, transparent 100%);
+    background: linear-gradient(90deg, transparent 0%, #E2E8F0 25%, #FFFFFF 75%, transparent 100%);
     opacity: 0;
   }
   #subtitle {

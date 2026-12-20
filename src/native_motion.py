@@ -20,6 +20,19 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 W, H = 1920, 1080
 
+def _brand_colors():
+    """Lê (primary_rgb, secondary_rgb) dinamicamente do config.yaml (100% White-Label)."""
+    try:
+        from src.config import load_config
+        vcfg = load_config().get("video", {})
+        def _h(hx, d):
+            h = str(hx or "").strip().lstrip("#")
+            return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)) if len(h) == 6 else d
+        return _h(vcfg.get("primary_accent"), (243, 240, 231)), _h(vcfg.get("secondary_accent"), (40, 50, 60))
+    except Exception:
+        return (243, 240, 231), (40, 50, 60)
+
+
 
 def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
     cands = (
@@ -188,15 +201,17 @@ def _build_act_chime(out_wav: Path, duration: float = 2.6) -> Path:
 
 
 def _make_space_bg() -> Image.Image:
-    """Cria fundo espacial profundo com gradiente radial suave (cached via numpy)."""
-    yy, xx = np.mgrid[0:H, 0:W]
-    dx = (xx - W * 0.5) / (W * 0.6)
-    dy = (yy - H * 0.5) / (H * 0.65)
-    dist = np.clip(np.sqrt(dx * dx + dy * dy), 0.0, 1.0)
-    r = (11 * (1 - dist) + 3 * dist).astype(np.uint8)
-    g = (22 * (1 - dist) + 6 * dist).astype(np.uint8)
-    b = (44 * (1 - dist) + 14 * dist).astype(np.uint8)
-    return Image.fromarray(np.stack([r, g, b], axis=-1), mode="RGB")
+    """Fundo editorial escuro 100% White-Label baseado no secondary_accent do config.yaml (zero espaço hardcoded)."""
+    _, sec = _brand_colors()
+    bg = Image.new("RGB", (W, H), (18, 20, 22))
+    d = ImageDraw.Draw(bg)
+    for y in range(0, H, 6):
+        frac = 1.0 - abs((y / H) - 0.5) * 2.0
+        r = int(18 + frac * sec[0] * 0.30)
+        g = int(20 + frac * sec[1] * 0.30)
+        b = int(22 + frac * sec[2] * 0.30)
+        d.line([(0, y), (W, y)], fill=(min(255, r), min(255, g), min(255, b)), width=6)
+    return bg
 
 
 def render_act_title_card(
@@ -237,14 +252,14 @@ def render_act_title_card(
             if line_w > 4:
                 lx0 = W // 2 - line_w // 2
                 lx1 = W // 2 + line_w // 2
-                d.rectangle([lx0, 610, W // 2, 613], fill=(56, 189, 248, int(235 * m)))
-                d.rectangle([W // 2, 610, lx1, 613], fill=(245, 213, 142, int(235 * m)))
+                d.rectangle([lx0, 610, W // 2, 613], fill=_brand_colors()[0] + ( int(235 * m)))
+                d.rectangle([W // 2, 610, lx1, 613], fill=_brand_colors()[0] + ( int(235 * m)))
 
             # Texto ATO I
             ab = d.textbbox((0, 0), act_txt, font=f_act)
             aw = ab[2] - ab[0]
             ay = int(430 + (1.0 - p_in) * 22)
-            d.text((W // 2 - aw // 2, ay), act_txt, font=f_act, fill=(56, 189, 248, int(245 * m)))
+            d.text((W // 2 - aw // 2, ay), act_txt, font=f_act, fill=_brand_colors()[0] + ( int(245 * m)))
 
             # Título principal
             tb = d.textbbox((0, 0), title_txt, font=f_title)
@@ -346,13 +361,13 @@ def render_living_imax_scene(
                 cm = c_in * c_out
                 d.rectangle([0, 385, W, 685], fill=(4, 8, 20, int(162 * cm)))
                 lw = int(520 * c_in)
-                d.rectangle([W // 2 - lw // 2, 415, W // 2 + lw // 2, 419], fill=(56, 189, 248, int(235 * cm)))
+                d.rectangle([W // 2 - lw // 2, 415, W // 2 + lw // 2, 419], fill=_brand_colors()[0] + ( int(235 * cm)))
 
                 bb = d.textbbox((0, 0), callout_big.upper(), font=f_big)
                 bw_t = bb[2] - bb[0]
                 by = int(442 + (1.0 - c_in) * 24)
                 d.text((W // 2 - bw_t // 2 + 4, by + 6), callout_big.upper(), font=f_big, fill=(0, 0, 0, int(225 * cm)))
-                d.text((W // 2 - bw_t // 2, by), callout_big.upper(), font=f_big, fill=(245, 213, 142, int(255 * cm)))
+                d.text((W // 2 - bw_t // 2, by), callout_big.upper(), font=f_big, fill=_brand_colors()[0] + ( int(255 * cm)))
 
                 if callout_sub:
                     sb = d.textbbox((0, 0), callout_sub.upper(), font=f_sub)
@@ -405,14 +420,14 @@ def render_timeline_motion(
             _draw_stars(d, stars, t, 0.75)
 
             # Cabeçalho minimalista
-            d.rectangle([90, 82, 98, 128], fill=(245, 213, 142, 235))
+            d.rectangle([90, 82, 98, 128], fill=_brand_colors()[0] + ( 235))
             d.text((118, 86), title.upper(), font=f_hdr, fill=(255, 255, 255, 240))
 
             # Linha base e linha luminosa animada (com glow holográfico)
             d.line([(x0, y), (x1, y)], fill=(255, 255, 255, 45), width=4)
             cx = int(x0 + (x1 - x0) * p)
-            gd.line([(x0, y), (cx, y)], fill=(56, 189, 248, 210), width=14)
-            d.line([(x0, y), (cx, y)], fill=(56, 189, 248, 245), width=6)
+            gd.line([(x0, y), (cx, y)], fill=_brand_colors()[0] + ( 210), width=14)
+            d.line([(x0, y), (cx, y)], fill=_brand_colors()[0] + ( 245), width=6)
 
             for frac, top_t, bot_t, accent in marks:
                 mx = int(x0 + (x1 - x0) * frac)
@@ -422,15 +437,15 @@ def render_timeline_motion(
                 a = int(255 * vis)
                 if accent:
                     pulse = int(32 + 12 * math.sin(t * 5.5))
-                    gd.ellipse([mx - pulse, y - pulse, mx + pulse, y + pulse], fill=(245, 213, 142, int(190 * vis)))
-                    d.ellipse([mx - 14, y - 14, mx + 14, y + 14], fill=(245, 213, 142, a))
+                    gd.ellipse([mx - pulse, y - pulse, mx + pulse, y + pulse], fill=_brand_colors()[0] + ( int(190 * vis)))
+                    d.ellipse([mx - 14, y - 14, mx + 14, y + 14], fill=_brand_colors()[0] + ( a))
                 else:
-                    gd.ellipse([mx - 18, y - 18, mx + 18, y + 18], fill=(56, 189, 248, int(140 * vis)))
-                    d.ellipse([mx - 10, y - 10, mx + 10, y + 10], fill=(56, 189, 248, a))
+                    gd.ellipse([mx - 18, y - 18, mx + 18, y + 18], fill=_brand_colors()[0] + ( int(140 * vis)))
+                    d.ellipse([mx - 10, y - 10, mx + 10, y + 10], fill=_brand_colors()[0] + ( a))
 
                 tb = d.textbbox((0, 0), top_t, font=f_lbl)
                 bb = d.textbbox((0, 0), bot_t, font=f_sub)
-                col_t = (245, 213, 142, a) if accent else (240, 245, 255, a)
+                col_t = _brand_colors()[0] + ( a) if accent else (240, 245, 255, a)
                 d.text((mx - (tb[2] - tb[0]) // 2, y - 70), top_t, font=f_lbl, fill=col_t)
                 d.text((mx - (bb[2] - bb[0]) // 2, y + 40), bot_t, font=f_sub, fill=(190, 205, 225, int(215 * vis)))
 
@@ -473,40 +488,40 @@ def render_scale_motion(
             d = ImageDraw.Draw(ov)
             _draw_stars(d, stars, t, 0.7)
 
-            d.rectangle([90, 72, 98, 118], fill=(245, 213, 142, 235))
+            d.rectangle([90, 72, 98, 118], fill=_brand_colors()[0] + ( 235))
             d.text((118, 76), title.upper(), font=f_hdr, fill=(255, 255, 255, 240))
 
             # Painel de contador limpo no canto superior esquerdo (ZERO sobreposição com estrela ou player!)
             cur_val = int(target_num * (p ** 1.4))
             num_main = f"{cur_val:,}".replace(",", ".")
-            d.rectangle([90, 175, 650, 320], fill=(8, 16, 36, 170), outline=(56, 189, 248, 95), width=2)
-            d.rectangle([90, 175, 96, 320], fill=(245, 213, 142, 245))
-            d.text((120, 192), num_main, font=f_num, fill=(245, 213, 142, 255))
+            d.rectangle([90, 175, 650, 320], fill=(8, 16, 36, 170), outline=_brand_colors()[0] + ( 95), width=2)
+            d.rectangle([90, 175, 96, 320], fill=_brand_colors()[0] + ( 245))
+            d.text((120, 192), num_main, font=f_num, fill=_brand_colors()[0] + ( 255))
             d.text((122, 274), unit_suffix.strip().upper(), font=f_lbl, fill=(186, 230, 253, 235))
 
             # Grade concêntrica sutil (posicionada com folga acima da zona segura 130px do player!)
             cx, cy = 1220, 510
             for rr in (120, 225, 330):
-                d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(56, 189, 248, 38), width=2)
+                d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=_brand_colors()[0] + ( 38), width=2)
 
             # Estrela Buraco Negro expandindo com brilho holográfico real
             r_big = int(85 + 205 * p)
-            gd.ellipse([cx - r_big, cy - r_big, cx + r_big, cy + r_big], fill=(220, 70, 35, 110), outline=(245, 213, 142, 245), width=12)
-            d.ellipse([cx - r_big, cy - r_big, cx + r_big, cy + r_big], fill=(175, 45, 28, 115), outline=(245, 213, 142, 245), width=4)
+            gd.ellipse([cx - r_big, cy - r_big, cx + r_big, cy + r_big], fill=(220, 70, 35, 110), outline=_brand_colors()[0] + ( 245), width=12)
+            d.ellipse([cx - r_big, cy - r_big, cx + r_big, cy + r_big], fill=(175, 45, 28, 115), outline=_brand_colors()[0] + ( 245), width=4)
             r_core = int(26 + 44 * p)
-            gd.ellipse([cx - r_core - 6, cy - r_core - 6, cx + r_core + 6, cy + r_core + 6], outline=(56, 189, 248, 220), width=10)
-            d.ellipse([cx - r_core, cy - r_core, cx + r_core, cy + r_core], fill=(2, 4, 10, 255), outline=(56, 189, 248, 250), width=3)
+            gd.ellipse([cx - r_core - 6, cy - r_core - 6, cx + r_core + 6, cy + r_core + 6], outline=_brand_colors()[0] + ( 220), width=10)
+            d.ellipse([cx - r_core, cy - r_core, cx + r_core, cy + r_core], fill=(2, 4, 10, 255), outline=_brand_colors()[0] + ( 250), width=3)
 
             # Sol minúsculo à esquerda para contraste absurdo de escala
             sx, sy = 450, cy
-            gd.ellipse([sx - 24, sy - 24, sx + 24, sy + 24], fill=(245, 213, 142, 180))
+            gd.ellipse([sx - 24, sy - 24, sx + 24, sy + 24], fill=_brand_colors()[0] + ( 180))
             d.ellipse([sx - 7, sy - 7, sx + 7, sy + 7], fill=(255, 245, 200, 255))
             d.line([(sx + 28, sy), (cx - r_big - 18, sy)], fill=(255, 255, 255, 100), width=2)
 
             d.text((sx - 55, sy + 34), left_label, font=f_lbl, fill=(210, 225, 240, 235))
             rb = d.textbbox((0, 0), right_label, font=f_lbl)
             # Rótulo da estrela em y <= 835 (145px acima do player do YouTube!)
-            d.text((cx - (rb[2] - rb[0]) // 2, cy + r_big + 24), right_label, font=f_lbl, fill=(245, 213, 142, 245))
+            d.text((cx - (rb[2] - rb[0]) // 2, cy + r_big + 24), right_label, font=f_lbl, fill=_brand_colors()[0] + ( 245))
 
             proc.stdin.write(_composite_with_glow(frame, glow, ov, radius=14).convert("RGB").tobytes())
         proc.stdin.close()
@@ -547,8 +562,8 @@ def render_blackhole_motion(
             _draw_stars(d, stars, t, 0.72)
 
             # Jatos polares relativísticos com brilho difuso
-            gd.polygon([(cx - 12, cy), (cx - 58, 30), (cx + 58, 30), (cx + 12, cy)], fill=(56, 189, 248, 120))
-            gd.polygon([(cx - 12, cy), (cx - 58, H - 30), (cx + 58, H - 30), (cx + 12, cy)], fill=(56, 189, 248, 120))
+            gd.polygon([(cx - 12, cy), (cx - 58, 30), (cx + 58, 30), (cx + 12, cy)], fill=_brand_colors()[0] + ( 120))
+            gd.polygon([(cx - 12, cy), (cx - 58, H - 30), (cx + 58, H - 30), (cx + 12, cy)], fill=_brand_colors()[0] + ( 120))
             d.polygon([(cx - 8, cy), (cx - 34, 45), (cx + 34, 45), (cx + 8, cy)], fill=(140, 220, 255, 48))
             d.polygon([(cx - 8, cy), (cx - 34, H - 45), (cx + 34, H - 45), (cx + 8, cy)], fill=(140, 220, 255, 48))
 
@@ -598,7 +613,7 @@ def render_blackhole_motion(
                         gd.ellipse([px - 6, py - 6, px + 6, py + 6], fill=(255, 230, 170, 210))
                     d.ellipse([px - r, py - r, px + r, py + r], fill=col)
 
-            d.rectangle([90, 82, 98, 126], fill=(245, 213, 142, 235))
+            d.rectangle([90, 82, 98, 126], fill=_brand_colors()[0] + ( 235))
             d.text((118, 86), title.upper(), font=f_hdr, fill=(255, 255, 255, 240))
 
             proc.stdin.write(_composite_with_glow(frame, glow, ov, radius=14).convert("RGB").tobytes())
@@ -668,7 +683,7 @@ def render_spacetime_motion(
                         pts.append(project(gx * 1.15, gy, gz * 1.15, yaw))
                     # Intensidade maior perto do centro gravitacional
                     near = max(0.0, 1.0 - abs(a))
-                    col_g = (56, 189, 248, int(90 + 110 * near))
+                    col_g = _brand_colors()[0] + ( int(90 + 110 * near))
                     col_s = (130, 220, 255, int(110 + 115 * near))
                     gd.line(pts, fill=col_g, width=5)
                     d.line(pts, fill=col_s, width=2)
@@ -676,17 +691,17 @@ def render_spacetime_motion(
             # Massa central brilhante flutuando sobre o poço gravitacional
             mx, my = project(0.0, depth * 0.42, 0.0, yaw)
             gd.ellipse([mx - 58, my - 58, mx + 58, my + 58], fill=(245, 195, 100, 210))
-            d.ellipse([mx - 34, my - 34, mx + 34, my + 34], fill=(4, 6, 14, 255), outline=(245, 213, 142, 250), width=4)
+            d.ellipse([mx - 34, my - 34, mx + 34, my + 34], fill=(4, 6, 14, 255), outline=_brand_colors()[0] + ( 250), width=4)
 
             # Planeta/estrela orbitando a curvatura
             o_ang = t * 1.8
             ox, oz = math.cos(o_ang) * 0.62, math.sin(o_ang) * 0.62
             oy = depth / (0.14 + (ox * ox + oz * oz) * 2.4) - 0.05
             px, py = project(ox * 1.15, oy, oz * 1.15, yaw)
-            gd.ellipse([px - 18, py - 18, px + 18, py + 18], fill=(245, 213, 142, 220))
+            gd.ellipse([px - 18, py - 18, px + 18, py + 18], fill=_brand_colors()[0] + ( 220))
             d.ellipse([px - 8, py - 8, px + 8, py + 8], fill=(255, 248, 220, 255))
 
-            d.rectangle([90, 72, 98, 118], fill=(245, 213, 142, 235))
+            d.rectangle([90, 72, 98, 118], fill=_brand_colors()[0] + ( 235))
             d.text((118, 76), title.upper(), font=f_hdr, fill=(255, 255, 255, 240))
 
             proc.stdin.write(_composite_with_glow(frame, glow, ov, radius=12).convert("RGB").tobytes())
@@ -734,14 +749,14 @@ def render_radar_motion(
 
             # Anéis concêntricos e eixos do radar
             for rr in (120, 230, 340, 430):
-                d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(56, 189, 248, 65), width=2)
-            d.line([(cx - 450, cy), (cx + 450, cy)], fill=(56, 189, 248, 45), width=1)
-            d.line([(cx, cy - 440), (cx, cy + 440)], fill=(56, 189, 248, 45), width=1)
+                d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=_brand_colors()[0] + ( 65), width=2)
+            d.line([(cx - 450, cy), (cx + 450, cy)], fill=_brand_colors()[0] + ( 45), width=1)
+            d.line([(cx, cy - 440), (cx, cy + 440)], fill=_brand_colors()[0] + ( 45), width=1)
 
             # Feixe luminoso giratório (setor de varredura)
             deg_end = math.degrees(sweep)
             deg_start = deg_end - 38
-            gd.pieslice([cx - 430, cy - 430, cx + 430, cy + 430], start=deg_start, end=deg_end, fill=(56, 189, 248, 85))
+            gd.pieslice([cx - 430, cy - 430, cx + 430, cy + 430], start=deg_start, end=deg_end, fill=_brand_colors()[0] + ( 85))
             ex = cx + math.cos(sweep) * 430
             ey = cy + math.sin(sweep) * 430
             gd.line([(cx, cy), (ex, ey)], fill=(125, 211, 252, 230), width=8)
@@ -754,12 +769,12 @@ def render_radar_motion(
                 tx = cx + math.cos(ang_t) * rad_t
                 ty = cy + math.sin(ang_t) * rad_t
                 a = int(255 * fade)
-                gd.ellipse([tx - 18, ty - 18, tx + 18, ty + 18], fill=(245, 213, 142, int(200 * fade)))
-                d.ellipse([tx - 7, ty - 7, tx + 7, ty + 7], fill=(245, 213, 142, a))
-                d.ellipse([tx - 16, ty - 16, tx + 16, ty + 16], outline=(245, 213, 142, int(180 * fade)), width=2)
+                gd.ellipse([tx - 18, ty - 18, tx + 18, ty + 18], fill=_brand_colors()[0] + ( int(200 * fade)))
+                d.ellipse([tx - 7, ty - 7, tx + 7, ty + 7], fill=_brand_colors()[0] + ( a))
+                d.ellipse([tx - 16, ty - 16, tx + 16, ty + 16], outline=_brand_colors()[0] + ( int(180 * fade)), width=2)
                 d.text((tx + 22, ty - 12), lbl, font=f_tag, fill=(245, 236, 200, a))
 
-            d.rectangle([90, 72, 98, 118], fill=(245, 213, 142, 235))
+            d.rectangle([90, 72, 98, 118], fill=_brand_colors()[0] + ( 235))
             d.text((118, 76), title.upper(), font=f_hdr, fill=(255, 255, 255, 240))
             proc.stdin.write(_composite_with_glow(frame, glow, ov, radius=12).convert("RGB").tobytes())
         proc.stdin.close()
@@ -812,7 +827,7 @@ def render_thermal_motion(
                 amp = 85 + 75 * math.sin(f * math.pi)
                 y = 535 + math.sin(x * freq - t * 4.5) * amp
                 if f < 0.35:
-                    col = (56, 189, 248, 245)
+                    col = _brand_colors()[0] + ( 245)
                 elif f < 0.68:
                     col = (245, 180, 90, 245)
                 else:
@@ -827,7 +842,7 @@ def render_thermal_motion(
             rb = d.textbbox((0, 0), rt, font=f_sub)
             d.text((1730 - (rb[2] - rb[0]), 208), rt, font=f_sub, fill=(248, 113, 113, 240))
 
-            d.rectangle([90, 72, 98, 118], fill=(245, 213, 142, 235))
+            d.rectangle([90, 72, 98, 118], fill=_brand_colors()[0] + ( 235))
             d.text((118, 76), title.upper(), font=f_hdr, fill=(255, 255, 255, 240))
             proc.stdin.write(_composite_with_glow(frame, glow, ov, radius=12).convert("RGB").tobytes())
         proc.stdin.close()
