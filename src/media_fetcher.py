@@ -413,23 +413,22 @@ def _search_wikimedia_image(
 
 
 def _generate_cosmic_fallback(dest: Path, width: int = 1920, height: int = 1080, seed: int = 42) -> Path:
-    rng = random.Random(seed)
-    img = Image.new("RGB", (width, height), (5, 8, 22))
-    nebula = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    ndraw = ImageDraw.Draw(nebula)
-    colors = [(40, 120, 220, 45), (120, 40, 190, 40), (20, 180, 200, 35)]
-    for _ in range(8):
-        cx, cy = rng.randint(0, width), rng.randint(0, height)
-        rx, ry = rng.randint(width // 6, width // 2), rng.randint(height // 6, height // 2)
-        ndraw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=rng.choice(colors))
-    nebula = nebula.filter(ImageFilter.GaussianBlur(radius=90))
-    img = Image.alpha_composite(img.convert("RGBA"), nebula).convert("RGB")
-    draw = ImageDraw.Draw(img)
-    for _ in range(450):
-        x, y = rng.randint(0, width - 1), rng.randint(0, height - 1)
-        r = rng.choice([1, 1, 1, 2])
-        b = rng.randint(150, 255)
-        draw.ellipse([x - r, y - r, x + r, y + r], fill=(b, b, min(255, b + 15)))
+    """Fallback visual 100% White-Label: gradiente editorial limpo nas cores do config.yaml (ZERO nebulosa/espaço)."""
+    try:
+        from src.config import load_config
+        vcfg = load_config().get("video", {})
+        h = str(vcfg.get("secondary_accent", "#1E293B")).strip().lstrip("#")
+        sec = (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)) if len(h) == 6 else (24, 30, 40)
+    except Exception:
+        sec = (24, 30, 40)
+    img = Image.new("RGB", (width, height), (18, 20, 22))
+    d = ImageDraw.Draw(img)
+    for y in range(0, height, 6):
+        f = 1.0 - abs((y / max(height, 1)) - 0.5) * 2.0
+        r = int(18 + f * sec[0] * 0.35)
+        g = int(20 + f * sec[1] * 0.35)
+        b = int(22 + f * sec[2] * 0.35)
+        d.line([(0, y), (width, y)], fill=(min(255, r), min(255, g), min(255, b)), width=6)
     dest.parent.mkdir(parents=True, exist_ok=True)
     img.save(dest, quality=92)
     return dest
