@@ -108,6 +108,14 @@ def _draw_stars(draw: ImageDraw.ImageDraw, stars: list, t: float, alpha_scale: f
             a = int(32 * alpha_scale * (1.0 - abs(dx) / 260.0))
             draw.line([(cx + dx, 0), (cx + dx - 220, H)], fill=accent + (max(0, a),), width=20)
         return
+    if style == "floating_bokeh":
+        for x, y, r, phase in stars[:45]:
+            bx = (x + t * 12.0) % W
+            by = (y - t * 8.0) % H
+            br = int(r * 6 + 6)
+            ba = int((22 + 24 * (0.5 + 0.5 * math.sin(t * 1.4 + phase))) * alpha_scale)
+            draw.ellipse((bx - br, by - br, bx + br, by + br), fill=accent + (max(0, min(90, ba)),))
+        return
     if style == "editorial_grid":
         step = 120
         ox = int((t * 18) % step)

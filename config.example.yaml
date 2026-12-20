@@ -59,7 +59,9 @@ video:
   v8_hybrid_enabled: true
   primary_accent: "#F5D58E"
   secondary_accent: "#38BDF8"
-  ambient_motion_style: "editorial_grid"   # Opções: editorial_grid | light_sweep | stars | none
+  ambient_motion_style: "editorial_grid"   # Opções: editorial_grid | light_sweep | floating_bokeh | stars | none
+  required_visual_rules: ""                # Ex.: "Pessoas reais 50+ em ambientes iluminados, estilo acolhedor"
+  forbidden_visuals: []                    # Ex.: ["space", "galaxy", "neon", "cyberpunk", "cartoon"]
   enable_nasa_library: false   # Ative (true) apenas para canais de espaço/astronomia
 
 youtube:

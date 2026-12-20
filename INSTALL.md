@@ -175,3 +175,20 @@ Só avance quando os itens obrigatórios estiverem `[OK]`!
    cd "<PASTA_DO_PROJETO>"; .\.venv\Scripts\python.exe -u -m src.channel_analytics --langs pt-BR --days 28
    ```
 2. Pergunte em múltipla escolha se o usuário quer ativar o relatório semanal automático (ex.: todo domingo às 22h) para acompanhar views, retenção %, horas assistidas e origens de tráfego toda segunda-feira!
+
+## Checklist Obrigatório de Configuração White-Label (NUNCA pule nenhuma pergunta!)
+
+Antes de gerar o 1º vídeo, o agente DEVE perguntar e gravar no `config.yaml`:
+1. **Nicho, Público e Idioma(s):** qual o tema central, faixa etária/perfil do público e idiomas (`pt-BR`, `en-US`, etc.).
+2. **Volume Livre:** quantos episódios longos na temporada (`1` a `N`) e quantos Shorts por vídeo longo (`0` a `N` → `scriptwriter.shorts_count`).
+3. **Identidade Visual (Branding):** o usuário já tem logo/manual de marca? Gravar `primary_accent` e `secondary_accent` no `config.yaml`.
+4. **Contrato Visual Rígido (OBRIGATÓRIO gravar no `config.yaml`!):**
+   - `video.required_visual_rules`: o que **DEVE** aparecer nas cenas (ex.: *"Pessoas reais 50+ em ambientes iluminados, estilo acolhedor"*).
+   - `video.forbidden_visuals`: lista de termos/elementos **PROIBIDOS** (ex.: `["space", "galaxy", "neon", "cyberpunk", "cartoon"]`).
+5. **Movimento Ambiente (`video.ambient_motion_style`):** escolha com o usuário qual movimento dá dinamismo ao nicho:
+   - `editorial_grid` — Grade arquitetônica + cruzamentos (Negócios, Economia, Tech, Geopolítica)
+   - `floating_bokeh` — Partículas suaves de luz quente (50+, Bem-estar, Psicologia, Lifestyle, Culinária)
+   - `light_sweep` — Feixe de luz sutil (Educação, Luxo, Minimalismo)
+   - `stars` — Estrelas/poeira cósmica (Espaço, Astronomia, Ficção Científica)
+   - `none` — Sem overlay ambiente
+6. **Limpeza de Cache ao mudar regras:** sempre que alterar `required_visual_rules` ou `forbidden_visuals`, apagar `assets/episode_cache/` para não reaproveitar imagens antigas!

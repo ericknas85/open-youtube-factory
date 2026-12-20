@@ -71,7 +71,7 @@ def generate_contact_sheet(video_path: Path, out_jpg: Path, samples: List[float]
     return out_jpg
 
 
-def vision_brand_audit(contact_sheet: Path, niche: str, primary_accent: str) -> Dict[str, Any]:
+def vision_brand_audit(contact_sheet: Path, niche: str, primary_accent: str, required_rules: str = "", forbidden: list | None = None) -> Dict[str, Any]:
     """Audita a folha de contato visual via Gemini Vision contra o nicho e o Design System."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key or not contact_sheet.exists():
@@ -84,6 +84,8 @@ def vision_brand_audit(contact_sheet: Path, niche: str, primary_accent: str) -> 
             f"You are a strict YouTube Brand Compliance Reviewer.\n"
             f"Channel niche: {niche}\n"
             f"Primary accent color: {primary_accent}\n"
+            f"Required visual rules: {required_rules or 'Follow niche strictly'}\n"
+            f"FORBIDDEN visuals (auto-REJECT if present): {forbidden or []}\n"
             "Inspect these 6 frames sampled from the rendered video.\n"
             "Check: (1) Do ALL visuals match the channel niche (no off-topic space/galaxies in a business video, etc.)? "
             "(2) Are texts legible with proper padding and no obvious typos? "
@@ -133,7 +135,9 @@ def review_video(video_path: Path, is_short: bool = False, run_vision: bool = Tr
             accent = str(cfg.get("video", {}).get("primary_accent", "#C5FF35"))
         except Exception:
             niche, accent = "Documentary", "#C5FF35"
-        vision = vision_brand_audit(sheet_path, niche, accent)
+        req_rules = str(cfg.get("video", {}).get("required_visual_rules", "")) if "cfg" in locals() else ""
+        forb = list(cfg.get("video", {}).get("forbidden_visuals") or []) if "cfg" in locals() else []
+        vision = vision_brand_audit(sheet_path, niche, accent, required_rules=req_rules, forbidden=forb)
         if vision.get("verdict") == "REJECTED":
             issues.extend(vision.get("issues") or ["Reprovado na auditoria visual de marca (Gemini Vision)."])
 

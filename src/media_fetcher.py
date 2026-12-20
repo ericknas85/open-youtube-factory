@@ -32,9 +32,26 @@ BANNED_METADATA_TERMS = {
 }
 
 
+def _apply_visual_contract(query: str) -> str:
+    """Aplica o Contrato Visual Rígido do config.yaml: remove termos proibidos e ancora regras obrigatórias."""
+    try:
+        from src.config import load_config
+        vcfg = load_config().get("video", {})
+        forbidden = [str(x).strip().lower() for x in (vcfg.get("forbidden_visuals") or []) if str(x).strip()]
+        req = str(vcfg.get("required_visual_rules") or "").strip()
+    except Exception:
+        forbidden, req = [], ""
+    q = (query or "cinematic documentary scene").strip()
+    for bad in forbidden:
+        q = re.sub(rf"\b{re.escape(bad)}\b", "", q, flags=re.IGNORECASE)
+    q = " ".join(q.split()) or "cinematic editorial scene"
+    if req and req.lower()[:20] not in q.lower():
+        q = f"{q}, {req}"
+    return q
+
+
 def _anchor_space_query(query: str) -> str:
-    """White-Label: mantém a query limpa do nicho sem injetar palavras de espaço."""
-    return (query or "cinematic documentary scene").strip()
+    return _apply_visual_contract(query)
 
 
 def _has_banned_terms(text: str) -> bool:

@@ -19,3 +19,20 @@ Siga rigorosamente o roteiro em **`INSTALL.md`** na raiz do projeto, respeitando
 `verificar_ambiente.py` reports `[OK]` across Python, FFmpeg, `.env`, `config.yaml`, and free APIs, and the user has a verified dry-run or ready overnight batch command.
 
 > **REGRA OBRIGATÓRIA DE FLEXIBILIDADE:** NUNCA trave o planejamento da temporada em 20 episódios ou 2 Shorts por episódio! Sempre pergunte ao usuário **quantos episódios** ele deseja produzir (1, 5, 10, 12, 24 ou ilimitados) e **quantos Shorts derivados por vídeo longo** (`0`, `1`, `2`, `3` ou mais -> `scriptwriter.shorts_count` no `config.yaml`).
+
+## Checklist Obrigatório de Configuração White-Label (NUNCA pule nenhuma pergunta!)
+
+Antes de gerar o 1º vídeo, o agente DEVE perguntar e gravar no `config.yaml`:
+1. **Nicho, Público e Idioma(s):** qual o tema central, faixa etária/perfil do público e idiomas (`pt-BR`, `en-US`, etc.).
+2. **Volume Livre:** quantos episódios longos na temporada (`1` a `N`) e quantos Shorts por vídeo longo (`0` a `N` → `scriptwriter.shorts_count`).
+3. **Identidade Visual (Branding):** o usuário já tem logo/manual de marca? Gravar `primary_accent` e `secondary_accent` no `config.yaml`.
+4. **Contrato Visual Rígido (OBRIGATÓRIO gravar no `config.yaml`!):**
+   - `video.required_visual_rules`: o que **DEVE** aparecer nas cenas (ex.: *"Pessoas reais 50+ em ambientes iluminados, estilo acolhedor"*).
+   - `video.forbidden_visuals`: lista de termos/elementos **PROIBIDOS** (ex.: `["space", "galaxy", "neon", "cyberpunk", "cartoon"]`).
+5. **Movimento Ambiente (`video.ambient_motion_style`):** escolha com o usuário qual movimento dá dinamismo ao nicho:
+   - `editorial_grid` — Grade arquitetônica + cruzamentos (Negócios, Economia, Tech, Geopolítica)
+   - `floating_bokeh` — Partículas suaves de luz quente (50+, Bem-estar, Psicologia, Lifestyle, Culinária)
+   - `light_sweep` — Feixe de luz sutil (Educação, Luxo, Minimalismo)
+   - `stars` — Estrelas/poeira cósmica (Espaço, Astronomia, Ficção Científica)
+   - `none` — Sem overlay ambiente
+6. **Limpeza de Cache ao mudar regras:** sempre que alterar `required_visual_rules` ou `forbidden_visuals`, apagar `assets/episode_cache/` para não reaproveitar imagens antigas!

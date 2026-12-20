@@ -21,6 +21,8 @@ class TestWhiteLabelV21(unittest.TestCase):
         cfg = (ROOT / "config.example.yaml").read_text(encoding="utf-8")
         self.assertIn("v8_hybrid_enabled: true", cfg)
         self.assertIn("ambient_motion_style:", cfg)
+        self.assertIn("required_visual_rules:", cfg)
+        self.assertIn("forbidden_visuals:", cfg)
         self.assertIn("enable_nasa_library: false", cfg)
 
     def test_no_space_hardcodes_or_broll_loop(self):
